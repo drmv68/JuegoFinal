@@ -2,6 +2,7 @@
 #define MENU_PRINCIPAL_H
 #include <QWidget>
 #include <QString>
+#include <QPixmap>
 
 class QLineEdit;
 class QLabel;
@@ -17,7 +18,14 @@ signals:
     void alPulsarBotonJugar();
     void alSolicitarGaleria();
     void alSolicitarSalida();
+protected:
+    void paintEvent(QPaintEvent* evento) override;
+    void resizeEvent(QResizeEvent* evento) override;
 private:
+    QPixmap fondoOriginal;
+    QPixmap fondoAjustado;
+    static constexpr int anchoDeControles = 360;
+    static constexpr int opacidadDelVelo = 145;
     static constexpr int longitudMaximaDelNombre = 40;
     QLineEdit* campoNombreDelUsuario;
     QLabel* etiquetaRangoDelDetective;

@@ -5,6 +5,7 @@
 #include <QStringList>
 #include <array>
 class QLabel;
+class QKeyEvent;
 class QPushButton;
 
 class CuadroDeDialogo final : public QDialog {
@@ -17,6 +18,9 @@ public:
                                         const QString& pregunta, const QStringList& opciones,
                                         bool puedeGastarGema);
     void done(int resultado) override;
+    void descartarOpcion(int indice);
+protected:
+    void keyPressEvent(QKeyEvent* evento) override;
 signals:
     void alResponderAcertijo(int codigoDeMision, int indiceDeRespuesta);
     void alSolicitarGastarGema(int codigoDeMision);
@@ -35,6 +39,7 @@ private:
     int misionActual = 0;
     bool esAcertijo = false;
     bool gemaDisponible = false;
+    int opcionDescartada = -1;
     void iniciarTexto(const QString& mensaje);
     void completarTexto();
     void actualizarControles();

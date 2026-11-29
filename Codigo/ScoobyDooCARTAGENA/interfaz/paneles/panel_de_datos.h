@@ -2,6 +2,7 @@
 #define PANEL_DE_DATOS_H
 #include <QWidget>
 #include <QTimer>
+#include <QPixmap>
 
 class QLabel;
 class QProgressBar;
@@ -33,6 +34,8 @@ private:
     DatosVisualesDePartida ultimosDatosMostrados;
     bool datosInicializados = false;
     QLabel* tiempo;
+    QLabel* momentoDelDia;
+    QPixmap iconoSol, iconoLuna;
     QLabel* gemas;
     QLabel* oportunidades;
     QLabel* semilla;

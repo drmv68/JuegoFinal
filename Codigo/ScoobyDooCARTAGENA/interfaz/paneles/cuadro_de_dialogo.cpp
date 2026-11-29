@@ -1,5 +1,6 @@
 #include "cuadro_de_dialogo.h"
 #include <QLabel>
+#include <QKeyEvent>
 #include <QPixmap>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -31,7 +32,7 @@ CuadroDeDialogo::CuadroDeDialogo(QWidget* padre)
         botonesDeRespuesta[indice] = boton;
         distribucion->addWidget(boton);
         connect(boton, &QPushButton::clicked, this, [this, indice] {
-            if (!esAcertijo || temporizadorDeTexto.isActive()) return;
+            if (!esAcertijo || temporizadorDeTexto.isActive() || indice==opcionDescartada) return;
             const int codigo = misionActual;
             accept();
             emit alResponderAcertijo(codigo, indice);
@@ -78,6 +79,7 @@ bool CuadroDeDialogo::mostrarAcertijoConTresOpciones(int codigoDeMision, const Q
 {
     if (opciones.size() != cantidadDeOpciones) return false;
     esAcertijo = true;
+    opcionDescartada = -1;
     misionActual = codigoDeMision;
     gemaDisponible = puedeGastarGema;
     retrato->hide();
@@ -114,14 +116,36 @@ void CuadroDeDialogo::actualizarControles()
     continuar->setText(escribiendo ? QStringLiteral("Mostrar todo") : QStringLiteral("Continuar"));
     gastarGema->setVisible(esAcertijo);
     gastarGema->setEnabled(gemaDisponible && !escribiendo);
-    for (auto* boton : botonesDeRespuesta) {
+    for (int indice=0;indice<cantidadDeOpciones;++indice) {
+        auto* boton=botonesDeRespuesta[indice];
         boton->setVisible(esAcertijo);
-        boton->setEnabled(esAcertijo && !escribiendo);
+        boton->setEnabled(esAcertijo && !escribiendo && indice!=opcionDescartada);
     }
 }
 
 void CuadroDeDialogo::done(int resultado)
 {
+    if (esAcertijo && resultado!=QDialog::Accepted) return;
     temporizadorDeTexto.stop();
     QDialog::done(resultado);
+}
+
+void CuadroDeDialogo::descartarOpcion(int indice)
+{
+    if (!esAcertijo || indice<0 || indice>=cantidadDeOpciones) return;
+    opcionDescartada=indice;
+    gemaDisponible=false;
+    botonesDeRespuesta[indice]->setText(QStringLiteral("Opción descartada"));
+    actualizarControles();
+}
+
+void CuadroDeDialogo::keyPressEvent(QKeyEvent* evento)
+{
+    if (evento->key()==Qt::Key_E && !evento->isAutoRepeat()) {
+        if (temporizadorDeTexto.isActive()) completarTexto();
+        else if (!esAcertijo) accept();
+        evento->accept();
+        return;
+    }
+    QDialog::keyPressEvent(evento);
 }

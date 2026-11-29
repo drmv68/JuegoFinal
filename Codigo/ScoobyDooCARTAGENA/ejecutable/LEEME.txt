@@ -1,0 +1,14 @@
+SCOOBY-DOO EN CARTAGENA - Windows 64 bits
+
+Extraer completamente el paquete en una carpeta. Abrir ScoobyCartagena.exe.
+No separar el EXE de las DLL ni de las carpetas platforms y multimedia.
+Si Windows solicita Microsoft Visual C++ Redistributable, instalar la version x64 oficial.
+No se requiere instalar Qt Creator.
+
+Controles: WASD para desplazarse, Espacio para sprint, E para interactuar,
+Tab para abrir la libreta y Escape para pausar.
+
+El perfil se guarda en la carpeta de datos de la aplicacion del usuario.
+Para la entrega se debe copiar el paquete comprobado a ejecutable/.
+La prueba automatizada de arranque no sustituye la prueba de sonido y
+jugabilidad en otro computador sin Qt instalado.

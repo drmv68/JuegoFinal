@@ -6,11 +6,16 @@
 #include <algorithm>
 
 PanelDeDatos::PanelDeDatos(QWidget* padre)
-    : QWidget(padre), tiempo(new QLabel(this)), gemas(new QLabel(this)),
+    : QWidget(padre), tiempo(new QLabel(this)), momentoDelDia(new QLabel(this)), gemas(new QLabel(this)),
       oportunidades(new QLabel(this)), semilla(new QLabel(this)),
       provisiones(new QProgressBar(this)), aliento(new QProgressBar(this))
 {
     auto* distribucion = new QHBoxLayout(this);
+    const QString raiz = QStringLiteral(":/recursos_estaticos/imagenes/interfaz/iconos/");
+    iconoSol.load(raiz+QStringLiteral("sol.png"));
+    iconoLuna.load(raiz+QStringLiteral("luna.png"));
+    momentoDelDia->setFixedSize(32,32);
+    distribucion->addWidget(momentoDelDia);
     distribucion->addWidget(tiempo);
     for (auto* barra : {provisiones, aliento}) {
         barra->setMinimumWidth(anchoMinimoDeBarra);
@@ -35,6 +40,11 @@ PanelDeDatos::PanelDeDatos(QWidget* padre)
 
 void PanelDeDatos::actualizarDatosEnPantalla(const DatosVisualesDePartida& datos)
 {
+    if (!datosInicializados || datos.esDeNoche != ultimosDatosMostrados.esDeNoche) {
+        const auto& icono = datos.esDeNoche ? iconoLuna : iconoSol;
+        momentoDelDia->setPixmap(icono);
+        momentoDelDia->setVisible(!icono.isNull());
+    }
     const int segundos = std::max(0, datos.segundosRestantes);
     if (!datosInicializados || segundos != ultimosDatosMostrados.segundosRestantes
         || datos.esDeNoche != ultimosDatosMostrados.esDeNoche) {

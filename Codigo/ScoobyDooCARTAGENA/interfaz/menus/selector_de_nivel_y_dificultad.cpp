@@ -40,14 +40,11 @@ SelectorDeNivelYDificultad::SelectorDeNivelYDificultad(QWidget* padre)
     campoDeSemillaManual->setPlaceholderText(QStringLiteral("Semilla opcional (0 = automática)"));
     distribucion->addWidget(campoDeSemillaManual);
     distribucion->addWidget(botonConfirmar);
-    auto* demostracion = new QPushButton(QStringLiteral("Abrir demostración técnica"), this);
     auto* volver = new QPushButton(QStringLiteral("Volver"), this);
-    distribucion->addWidget(demostracion);
     distribucion->addWidget(volver);
     distribucion->addStretch();
     connect(grupoDeDificultades, &QButtonGroup::idClicked, this, &SelectorDeNivelYDificultad::actualizarDescripcionSegunDificultad);
     connect(botonConfirmar, &QPushButton::clicked, this, &SelectorDeNivelYDificultad::alConfirmarInicioDePartida);
-    connect(demostracion, &QPushButton::clicked, this, &SelectorDeNivelYDificultad::alSolicitarDemostracion);
     connect(volver, &QPushButton::clicked, this, &SelectorDeNivelYDificultad::alSolicitarVolver);
     actualizarEstadoDeDesbloqueoDelNivelDos(false);
     actualizarDescripcionSegunDificultad(0);
