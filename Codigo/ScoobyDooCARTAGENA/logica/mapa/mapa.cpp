@@ -1,6 +1,7 @@
 #include "mapa/mapa.h"
 #include "herramientas/calculos_espaciales.h"
 #include <queue>
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <functional>
@@ -38,6 +39,9 @@ void Mapa::inicializarDimensiones(int ancho, int alto) {
     bufferCostoG.assign(totalDeCasillas, costoInicialEnOrigen);
     bufferCostoF.assign(totalDeCasillas, costoInicialEnOrigen);
     bufferCameFrom.assign(totalDeCasillas, indiceSinPadreEnRuta);
+    bufferColaAbierta.clear();
+    bufferColaAbierta.reserve(capacidadMaximaColaAEstrella);
+    ultimosNodosExplorados = 0;
 
     listaDeArbustos.clear();
     casillasAptasParaTrampa.clear();
@@ -132,6 +136,7 @@ bool Mapa::tieneLineaDeVista(CoordenadaCasilla origen, CoordenadaCasilla destino
 CoordenadaCasilla Mapa::calcularSiguientePasoHacia(CoordenadaCasilla origen,
                                                    CoordenadaCasilla destino,
                                                    bool puedeEntrarAZonasRestringidas) {
+    ultimosNodosExplorados = 0;
     if (origen == destino) {
         return origen;
     }
@@ -147,14 +152,12 @@ CoordenadaCasilla Mapa::calcularSiguientePasoHacia(CoordenadaCasilla origen,
         }
     }
 
-    using EntradaColaPrioridad = std::pair<int, int>;
-    std::vector<EntradaColaPrioridad> almacenamientoCola;
-    almacenamientoCola.reserve(static_cast<std::size_t>(limiteMaximoNodosExploradosAEstrella));
-    std::priority_queue<
-        EntradaColaPrioridad,
-        std::vector<EntradaColaPrioridad>,
-        std::greater<EntradaColaPrioridad>
-    > colaDePrioridad(std::greater<EntradaColaPrioridad>(), std::move(almacenamientoCola));
+    bufferColaAbierta.clear();
+    const auto comparar = std::greater<EntradaColaPrioridad>{};
+    const auto encolar = [this, comparar](int costo, int indice) {
+        bufferColaAbierta.emplace_back(costo, indice);
+        std::push_heap(bufferColaAbierta.begin(), bufferColaAbierta.end(), comparar);
+    };
 
     int indiceOrigen  = calcularIndiceLineal(origen.columna, origen.fila);
     int indiceDestino = calcularIndiceLineal(destino.columna, destino.fila);
@@ -164,16 +167,17 @@ CoordenadaCasilla Mapa::calcularSiguientePasoHacia(CoordenadaCasilla origen,
     bufferCostoG[indiceOrigen]   = costoInicialEnOrigen;
     bufferCostoF[indiceOrigen]   = distanciaInicialAlDestino;
     bufferCameFrom[indiceOrigen] = indiceSinPadreEnRuta;
-    colaDePrioridad.emplace(distanciaInicialAlDestino, indiceOrigen);
+    encolar(distanciaInicialAlDestino, indiceOrigen);
 
     int nodosExplorados                  = 0;
     bool seAlcanzoElDestino              = false;
     int indiceMasCercanoAlDestino        = indiceOrigen;
     int menorDistanciaManhattanAlDestino = distanciaInicialAlDestino;
 
-    while (!colaDePrioridad.empty() && nodosExplorados < limiteMaximoNodosExploradosAEstrella) {
-        EntradaColaPrioridad entradaActual = colaDePrioridad.top();
-        colaDePrioridad.pop();
+    while (!bufferColaAbierta.empty() && nodosExplorados < limiteMaximoNodosExploradosAEstrella) {
+        std::pop_heap(bufferColaAbierta.begin(), bufferColaAbierta.end(), comparar);
+        const EntradaColaPrioridad entradaActual = bufferColaAbierta.back();
+        bufferColaAbierta.pop_back();
 
         int costoFEnCola = entradaActual.first;
         int indiceActual = entradaActual.second;
@@ -216,7 +220,7 @@ CoordenadaCasilla Mapa::calcularSiguientePasoHacia(CoordenadaCasilla origen,
                 bufferCameFrom[indiceVecino] = indiceActual;
                 bufferCostoG[indiceVecino]   = nuevoCostoG;
                 bufferCostoF[indiceVecino]   = nuevoCostoF;
-                colaDePrioridad.emplace(nuevoCostoF, indiceVecino);
+                encolar(nuevoCostoF, indiceVecino);
 
                 if (distanciaRestante < menorDistanciaManhattanAlDestino) {
                     menorDistanciaManhattanAlDestino = distanciaRestante;
@@ -226,6 +230,7 @@ CoordenadaCasilla Mapa::calcularSiguientePasoHacia(CoordenadaCasilla origen,
         }
     }
 
+    ultimosNodosExplorados = nodosExplorados;
     int indiceObjetivoDeReconstruccion = seAlcanzoElDestino ? indiceDestino : indiceMasCercanoAlDestino;
     if (indiceObjetivoDeReconstruccion == indiceOrigen || bufferCameFrom[indiceObjetivoDeReconstruccion] == indiceSinPadreEnRuta) {
         return origen;

@@ -33,6 +33,7 @@ struct EfectoDeMisionEnElMundo {
     int codigoDeEvidencia = -1;
     bool esRumorSinConfirmar = false;
     bool objetoPermanente = false;
+    bool marcaRequiereLinterna = false;
 };
 
 struct SituacionActualDelMundo {

@@ -30,7 +30,8 @@ public:
     void establecerSegundosDeVidaRestante(double segundos);
     bool esRecolectablePorScooby() const;
     bool marcarComoRecolectado();
-    void revelarSiScoobyEstaCerca(const Scooby& scooby);
+    void revelarSiScoobyEstaCerca(const Scooby& scooby, bool esDeNoche = false, double radioDeLinterna = 0.0);
+    void establecerMarcaRequiereLinterna(bool requiere) { marcaRequiereLinterna = requiere; }
     CoordenadaFisicaTresEjes obtenerPuntoDeImpactoPrevisto() const;
     double obtenerProgresoDeVueloNormalizado() const;
     bool estaLamparaEnAnguloMaximo() const;
@@ -51,6 +52,7 @@ public:
 private:
     CategoriaDeObjeto categoria;
     bool fueRecolectado = false;
+    bool marcaRequiereLinterna = false;
     double segundosDeVidaRestante = segundosDeVidaPermanente;
     double alturaZ = 0.0;
     const double anclajeX;

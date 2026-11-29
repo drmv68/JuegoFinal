@@ -15,6 +15,14 @@ MisionExaminar::MisionExaminar(int codigo, int paso, QString titulo, QString pis
 void MisionExaminar::prepararMision(AzarConSemilla&, const Mapa& mapa)
 {
     if (!esCasillaAlcanzable(casillaDeLaMarca, mapa)) throw std::runtime_error("Marca inaccesible.");
+    listaDeEfectosAlIniciar.clear();
+    EfectoDeMisionEnElMundo efecto;
+    efecto.tipo = TipoDeEfectoDeMision::MostrarMarcaEnSuelo;
+    efecto.casilla = casillaDeLaMarca;
+    efecto.codigoDeLaMision = codigoDeLaMision;
+    efecto.objetoPermanente = true;
+    efecto.marcaRequiereLinterna = soloVisibleDeNocheConLinterna;
+    listaDeEfectosAlIniciar.push_back(std::move(efecto));
 }
 
 bool MisionExaminar::evaluarCumplimientoEnCuadro(const SituacionActualDelMundo& situacion,
@@ -39,10 +47,5 @@ bool MisionExaminar::evaluarCumplimientoEnCuadro(const SituacionActualDelMundo& 
         || distanciaAlCuadradoALaMarca > radioDeInteraccionEnCasillas * radioDeInteraccionEnCasillas) return false;
     if (soloVisibleDeNocheConLinterna && (!situacion.esDeNoche || situacion.radioDeLinternaEnCasillas <= 0.0
         || distanciaAlCuadradoALaMarca > situacion.radioDeLinternaEnCasillas * situacion.radioDeLinternaEnCasillas)) return false;
-    EfectoDeMisionEnElMundo efecto;
-    efecto.tipo = TipoDeEfectoDeMision::MostrarMarcaEnSuelo;
-    efecto.casilla = casillaDeLaMarca;
-    efecto.codigoDeLaMision = codigoDeLaMision;
-    efectos.push_back(std::move(efecto));
     return true;
 }
