@@ -16,6 +16,10 @@ on:
       - guia-jugador
       - principal
       - entrega-windows
+  pull_request:
+    branches:
+      - principal
+      - logica
   workflow_dispatch:
 jobs:
   fundamentos:
@@ -25,6 +29,12 @@ jobs:
         working-directory: Codigo/ScoobyDooCARTAGENA
     steps:
       - uses: actions/checkout@v4
+      - name: Comprobar que todas las pruebas esten presentes
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/principal' || github.ref == 'refs/heads/logica'
+        run: |
+          for prueba in fundamentos elementos inteligencia investigacion contenido controlador mapa_eficiencia; do
+            test -s "pruebas/$prueba.cpp" || { echo "Falta la prueba $prueba"; exit 1; }
+          done
       - name: Instalar Qt Core
         run: sudo apt-get update && sudo apt-get install -y qt6-base-dev
       - name: Compilar pruebas de fundamentos
