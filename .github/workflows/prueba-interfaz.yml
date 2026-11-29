@@ -1,0 +1,28 @@
+name: Prueba de interfaz Qt
+on:
+  push:
+    branches: [interfaz-base, interfaz-escena, interfaz-menus, interfaz-paneles, interfaz-sonido, interfaz-optimizacion, principal]
+  pull_request:
+    branches: [principal, interfaz]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-multimedia-dev
+      - name: Configurar
+        run: cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Debug
+      - name: Compilar
+        run: cmake --build "${{ runner.temp }}/compilacion" --parallel 2
+      - name: Comprobar arranque sin pantalla
+        shell: bash
+        run: |
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout 5s "${{ runner.temp }}/compilacion/ScoobyCartagena"
+          resultado=$?
+          set -e
+          test "$resultado" -eq 124
