@@ -1,5 +1,12 @@
 #include "ventana_principal.h"
 #include "escena/vista_del_juego.h"
+#include "paneles/panel_de_datos.h"
+#include "paneles/libreta_del_investigador.h"
+#include "paneles/cuadro_de_dialogo.h"
+#include "menus/menu_principal.h"
+#include "menus/selector_de_nivel_y_dificultad.h"
+#include "menus/galeria_de_villanos.h"
+#include "menus/pantalla_de_fin.h"
 
 #include <QCloseEvent>
 #include <QEvent>
@@ -60,6 +67,31 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
         {QPointF(7.5, 3.5), 0.0, 1.0, QColor("#d0c272"), {}, 11.0, true}
     });
     cuadricula->establecerAvisos({{QPointF(8.5, 6.5), QColor(200, 65, 55, 90), 1.0}});
+    auto* panel = new PanelDeDatos(pantallaInicial);
+    const DatosVisualesDePartida datosDeDemostracion{185, 72, 100, 2, 85, 3, 48291, false};
+    panel->actualizarDatosEnPantalla(datosDeDemostracion);
+    auto* libreta = new LibretaDelInvestigador(this);
+    libreta->agregarAnotacionDePista(QStringLiteral("Pista de demostración: una huella cerca del patio."), false);
+    libreta->agregarAnotacionDePista(QStringLiteral("Un testigo menciona una sombra."), true);
+    libreta->establecerSospechosos({
+        {1, QStringLiteral("Sospechoso A"), QStringLiteral("Ficha de prueba"), QStringLiteral("Rasgos provisionales"), false, false},
+        {2, QStringLiteral("Sospechoso B"), QStringLiteral("Ficha de prueba"), QStringLiteral("Rasgos provisionales"), true, false}
+    });
+    auto* dialogo = new CuadroDeDialogo(this);
+    auto* botonLibreta = new QPushButton(QStringLiteral("Libreta"), pantallaInicial);
+    connect(botonLibreta, &QPushButton::clicked, libreta, &QDialog::open);
+    connect(this, &VentanaPrincipal::alSolicitarLibreta, libreta, &QDialog::open);
+    auto* botonDialogo = new QPushButton(QStringLiteral("Diálogo"), pantallaInicial);
+    connect(botonDialogo, &QPushButton::clicked, dialogo, [dialogo] {
+        dialogo->mostrarConversacionSimple(QStringLiteral("Velma"), QString(),
+            QStringLiteral("Esta es una conversación de demostración. Las pistas reales llegarán desde la lógica."));
+    });
+    auto* botonAcertijo = new QPushButton(QStringLiteral("Acertijo"), pantallaInicial);
+    connect(botonAcertijo, &QPushButton::clicked, dialogo, [dialogo] {
+        dialogo->mostrarAcertijoConTresOpciones(1, QStringLiteral("Velma"),
+            QStringLiteral("Selecciona una opción de prueba."),
+            {QStringLiteral("Opción A"), QStringLiteral("Opción B"), QStringLiteral("Opción C")}, true);
+    });
     auto* botonNoche = new QPushButton(QStringLiteral("Noche"), pantallaInicial);
     botonNoche->setCheckable(true);
     connect(botonNoche, &QPushButton::toggled, cuadricula, [cuadricula](bool noche) {
@@ -68,17 +100,62 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     });
     auto* botonTemblor = new QPushButton(QStringLiteral("Temblor"), pantallaInicial);
     connect(botonTemblor, &QPushButton::clicked, cuadricula, &VistaDelJuego::activarTemblor);
+    connect(botonNoche, &QPushButton::toggled, panel, [panel, datosDeDemostracion](bool noche) {
+        auto datos = datosDeDemostracion;
+        datos.esDeNoche = noche;
+        panel->actualizarDatosEnPantalla(datos);
+    });
     auto* controles = new QHBoxLayout;
+    controles->addWidget(botonLibreta);
+    controles->addWidget(botonDialogo);
+    controles->addWidget(botonAcertijo);
     controles->addWidget(botonNoche);
     controles->addWidget(botonTemblor);
     auto* botonSalir = new QPushButton(QStringLiteral("Salir"), pantallaInicial);
     distribucion->addWidget(titulo);
     distribucion->addWidget(descripcion);
+    distribucion->addWidget(panel);
     distribucion->addWidget(cuadricula, 1);
     distribucion->addLayout(controles);
     distribucion->addWidget(botonSalir);
     connect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
-    agregarPantalla(pantallaInicial);
+    auto* menu = new MenuPrincipal(pantallas);
+    auto* selector = new SelectorDeNivelYDificultad(pantallas);
+    auto* galeria = new GaleriaDeVillanos(pantallas);
+    auto* pantallaDeFin = new PantallaDeFin(pantallas);
+    const int indiceMenu = agregarPantalla(menu);
+    const int indiceSelector = agregarPantalla(selector);
+    const int indiceGaleria = agregarPantalla(galeria);
+    agregarPantalla(pantallaDeFin);
+    const int indiceDemostracion = agregarPantalla(pantallaInicial);
+    connect(menu, &MenuPrincipal::alPulsarBotonJugar, this, [this, indiceSelector] {
+        cambiarPantallaActiva(indiceSelector);
+    });
+    connect(menu, &MenuPrincipal::alSolicitarGaleria, this, [this, indiceGaleria] {
+        cambiarPantallaActiva(indiceGaleria);
+    });
+    connect(menu, &MenuPrincipal::alSolicitarSalida, this, &QWidget::close);
+    connect(selector, &SelectorDeNivelYDificultad::alSolicitarVolver, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    connect(selector, &SelectorDeNivelYDificultad::alSolicitarDemostracion, this, [this, indiceDemostracion] {
+        cambiarPantallaActiva(indiceDemostracion);
+    });
+    connect(galeria, &GaleriaDeVillanos::alSolicitarVolver, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    connect(pantallaDeFin, &PantallaDeFin::alSolicitarReintentar, this, [this, indiceSelector] {
+        cambiarPantallaActiva(indiceSelector);
+    });
+    connect(pantallaDeFin, &PantallaDeFin::alSolicitarVolverAlMenu, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    botonSalir->setText(QStringLiteral("Volver al menú"));
+    disconnect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
+    connect(botonSalir, &QPushButton::clicked, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    cambiarPantallaActiva(indiceMenu);
 }
 
 int VentanaPrincipal::agregarPantalla(QWidget* pantalla)

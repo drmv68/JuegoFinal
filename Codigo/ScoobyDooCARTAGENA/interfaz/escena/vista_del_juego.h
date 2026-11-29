@@ -5,6 +5,8 @@
 #include <QPixmap>
 #include <QVector>
 #include <QTimer>
+#include <QPainterPath>
+#include <vector>
 #include "proyeccion_isometrica.h"
 #include "../efectos/capa_de_luz.h"
 #include "../efectos/temblor_y_transiciones.h"
@@ -45,11 +47,22 @@ public:
 protected:
     void paintEvent(QPaintEvent* evento) override;
 private:
+    static constexpr int alcanceHorizontalDeCamara = 9;
+    static constexpr int alcanceVerticalDeCamara = 7;
+    static constexpr int intervaloVisualEnMilisegundos = 16;
+    static constexpr int opacidadMaxima = 255;
+    static constexpr double anchoDeMarcador = 22.0;
+    static constexpr double altoDeMarcador = 30.0;
+    static constexpr double mitad = 0.5;
+    static constexpr int cantidadDeVerticesDelRombo = 4;
+
     void iniciarEfectos();
     int anchoDelMapa = 0;
     int altoDelMapa = 0;
     QVector<CasillaVisual> casillasDelMapa;
     QVector<ElementoVisual> elementosDelMapa;
+    std::vector<qsizetype> listaTemporalDeDibujo;
+    QPainterPath recorteDelRombo;
     QVector<AvisoVisual> avisosDelMapa;
     QPointF centroDeCamara;
     QPointF posicionDeScooby;

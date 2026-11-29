@@ -4,18 +4,15 @@
 #include <algorithm>
 #include <cmath>
 
-namespace {
-constexpr int alcanceHorizontalDeCamara = 9;
-constexpr int alcanceVerticalDeCamara = 7;
-constexpr int intervaloVisualEnMilisegundos = 16;
-constexpr int opacidadMaxima = 255;
-constexpr double anchoDeMarcador = 22.0;
-constexpr double altoDeMarcador = 30.0;
-constexpr double mitad = 0.5;
-}
-
 VistaDelJuego::VistaDelJuego(QWidget* padre) : QWidget(padre)
 {
+    const double semiancho = ProyeccionIsometrica::anchoDeCasillaEnPixeles * mitad;
+    const double semialto = ProyeccionIsometrica::altoDeCasillaEnPixeles * mitad;
+    recorteDelRombo.moveTo(0.0, 0.0);
+    recorteDelRombo.lineTo(semiancho, semialto);
+    recorteDelRombo.lineTo(0.0, semialto + semialto);
+    recorteDelRombo.lineTo(-semiancho, semialto);
+    recorteDelRombo.closeSubpath();
     temporizadorVisual.setInterval(intervaloVisualEnMilisegundos);
     connect(&temporizadorVisual, &QTimer::timeout, this, [this] {
         update();
@@ -37,10 +34,7 @@ bool VistaDelJuego::establecerMapa(int ancho, int alto, const QVector<CasillaVis
 void VistaDelJuego::establecerElementos(const QVector<ElementoVisual>& elementos)
 {
     elementosDelMapa = elementos;
-    std::stable_sort(elementosDelMapa.begin(), elementosDelMapa.end(),
-                     [](const ElementoVisual& primero, const ElementoVisual& segundo) {
-                         return primero.ordenDeDibujo < segundo.ordenDeDibujo;
-                     });
+    listaTemporalDeDibujo.reserve(static_cast<std::size_t>(elementos.size()));
     update();
 }
 
@@ -104,29 +98,40 @@ void VistaDelJuego::paintEvent(QPaintEvent*)
     const int ultimaColumna = std::min(anchoDelMapa - 1, columnaCentral + alcanceHorizontalDeCamara);
     const int primeraFila = std::max(0, filaCentral - alcanceVerticalDeCamara);
     const int ultimaFila = std::min(altoDelMapa - 1, filaCentral + alcanceVerticalDeCamara);
-    pintor.setPen(QColor("#536b63"));
+    const QPen bordeDelSuelo(QColor("#536b63"));
+    const QColor veloDeBloqueo(70, 75, 85, 145);
+    const double semiancho = ProyeccionIsometrica::anchoDeCasillaEnPixeles * mitad;
+    const double semialto = ProyeccionIsometrica::altoDeCasillaEnPixeles * mitad;
+    const QRectF areaDeTextura(-semiancho, 0.0,
+                             ProyeccionIsometrica::anchoDeCasillaEnPixeles,
+                             ProyeccionIsometrica::altoDeCasillaEnPixeles);
     for (int fila = primeraFila; fila <= ultimaFila; ++fila) {
         for (int columna = primeraColumna; columna <= ultimaColumna; ++columna) {
             const auto& casilla = casillasDelMapa.at(fila * anchoDelMapa + columna);
-            const auto rombo = proyeccion.obtenerRomboDeCasilla(columna, fila);
+            const QPointF origen = proyeccion.proyectar(columna, fila);
+            const QPointF vertices[cantidadDeVerticesDelRombo] = {
+                origen, origen + QPointF(semiancho, semialto),
+                origen + QPointF(0.0, semialto + semialto),
+                origen + QPointF(-semiancho, semialto)
+            };
+            pintor.setPen(bordeDelSuelo);
             pintor.setBrush(casilla.colorDelSuelo);
-            pintor.drawPolygon(rombo);
+            pintor.drawPolygon(vertices, cantidadDeVerticesDelRombo);
             if (!casilla.textura.isNull()) {
                 pintor.save();
-                QPainterPath recorte;
-                recorte.addPolygon(rombo);
-                pintor.setClipPath(recorte);
-                pintor.drawPixmap(rombo.boundingRect(), casilla.textura, QRectF(casilla.textura.rect()));
+                pintor.translate(origen);
+                pintor.setClipPath(recorteDelRombo);
+                pintor.drawPixmap(areaDeTextura, casilla.textura, QRectF(casilla.textura.rect()));
                 pintor.restore();
+            }
+            if (casilla.pasoBloqueado) {
+                pintor.setPen(Qt::NoPen);
+                pintor.setBrush(veloDeBloqueo);
+                pintor.drawPolygon(vertices, cantidadDeVerticesDelRombo);
             }
         }
     }
     pintor.setPen(Qt::NoPen);
-    pintor.setBrush(QColor(70, 75, 85, 145));
-    for (int fila = primeraFila; fila <= ultimaFila; ++fila)
-        for (int columna = primeraColumna; columna <= ultimaColumna; ++columna)
-            if (casillasDelMapa.at(fila * anchoDelMapa + columna).pasoBloqueado)
-                pintor.drawPolygon(proyeccion.obtenerRomboDeCasilla(columna, fila));
 
     for (const auto& aviso : avisosDelMapa) {
         const QPointF pixel = proyeccion.proyectar(aviso.posicion.x(), aviso.posicion.y());
@@ -134,10 +139,24 @@ void VistaDelJuego::paintEvent(QPaintEvent*)
         pintor.drawEllipse(pixel, aviso.radioEnCasillas * ProyeccionIsometrica::anchoDeCasillaEnPixeles * mitad,
                           aviso.radioEnCasillas * ProyeccionIsometrica::altoDeCasillaEnPixeles * mitad);
     }
-    for (const auto& elemento : elementosDelMapa) {
+    listaTemporalDeDibujo.clear();
+    for (qsizetype indice = 0; indice < elementosDelMapa.size(); ++indice) {
+        const auto& elemento = elementosDelMapa.at(indice);
         if (!elemento.visible || elemento.posicion.x() < primeraColumna
             || elemento.posicion.x() >= ultimaColumna + 1
             || elemento.posicion.y() < primeraFila || elemento.posicion.y() >= ultimaFila + 1) continue;
+        listaTemporalDeDibujo.push_back(indice);
+    }
+    std::sort(listaTemporalDeDibujo.begin(), listaTemporalDeDibujo.end(),
+              [this](qsizetype primero, qsizetype segundo) {
+        const double ordenPrimero = elementosDelMapa.at(primero).ordenDeDibujo;
+        const double ordenSegundo = elementosDelMapa.at(segundo).ordenDeDibujo;
+        if (ordenPrimero < ordenSegundo) return true;
+        if (ordenSegundo < ordenPrimero) return false;
+        return primero < segundo;
+    });
+    for (const qsizetype indice : listaTemporalDeDibujo) {
+        const auto& elemento = elementosDelMapa.at(indice);
         const QPointF pixel = proyeccion.proyectar(elemento.posicion.x(), elemento.posicion.y(), elemento.alturaZ);
         pintor.save();
         pintor.setOpacity(std::clamp(elemento.opacidad, 0.0, 1.0));
