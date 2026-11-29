@@ -219,7 +219,12 @@ void ControladorDelJuego::aplicarEfectoDeMision(const EfectoDeMisionEnElMundo& e
         objeto->establecerCodigoDeEvidencia(efecto.codigoDeEvidencia);
         objeto->establecerCodigoDeLaMisionAsociada(efecto.codigoDeLaMision);
         if (efecto.objetoPermanente) objeto->establecerSegundosDeVidaRestante(ObjetoDelEscenario::segundosDeVidaPermanente);
-        if (categoria==CategoriaDeObjeto::MarcaEnSuelo) objeto->revelarSiScoobyEstaCerca(*scooby);
+        if (categoria==CategoriaDeObjeto::MarcaEnSuelo) {
+            objeto->establecerMarcaRequiereLinterna(efecto.marcaRequiereLinterna);
+            double radio=radioDeLinterna;
+            if (obtenerNieblaActiva()) radio*=1.0-casoActivo->obtenerParametrosDelGiro().value(QStringLiteral("reduccionDeLaLinterna")).toDouble(0.3);
+            objeto->revelarSiScoobyEstaCerca(*scooby,relojDiaNoche.esDeNoche(),radio);
+        }
         objetos.push_back(std::move(objeto));
         break;
     }

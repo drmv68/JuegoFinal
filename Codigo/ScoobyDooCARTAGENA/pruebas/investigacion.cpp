@@ -104,11 +104,22 @@ int main()
         comprobar(traer.evaluarCumplimientoEnCuadro(situacion,efectos),"Entrega de objeto");
         MisionExaminar examinar(31,2,QStringLiteral("Marca"),QStringLiteral("Pista"),{5,5},true,false);
         examinar.prepararMision(azar,mapa);
+        efectos.clear();
         examinar.activar(efectos);
+        comprobar(efectos.size()==1 && efectos.front().tipo==TipoDeEfectoDeMision::MostrarMarcaEnSuelo
+            && efectos.front().marcaRequiereLinterna,"Marca presente antes de resolver mision");
+        ObjetoDelEscenario marca(CategoriaDeObjeto::MarcaEnSuelo,5.5,5.5);
+        marca.establecerMarcaRequiereLinterna(true);
+        marca.revelarSiScoobyEstaCerca(scooby,false,4.0);
+        comprobar(!marca.obtenerEsVisible(),"Marca oculta de dia");
+        marca.revelarSiScoobyEstaCerca(scooby,true,3.0);
+        comprobar(marca.obtenerEsVisible(),"Marca iluminada de noche");
+        marca.revelarSiScoobyEstaCerca(scooby,false,4.0);
+        comprobar(!marca.obtenerEsVisible(),"Marca vuelve a ocultarse de dia");
         comprobar(!examinar.evaluarCumplimientoEnCuadro(situacion,efectos),"Marca no visible de dia");
         situacion.esDeNoche=true;
         situacion.radioDeLinternaEnCasillas=3.0;
-        comprobar(examinar.evaluarCumplimientoEnCuadro(situacion,efectos),"Marca nocturna");
+        comprobar(examinar.evaluarCumplimientoEnCuadro(situacion,efectos) && efectos.size()==1,"Marca nocturna sin duplicado");
 
         const QJsonObject misiones=crearBancoDeMisiones();
         const QJsonObject identidades=crearBancoDeIdentidades();

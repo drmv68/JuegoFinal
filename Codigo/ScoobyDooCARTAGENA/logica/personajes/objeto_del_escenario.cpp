@@ -85,12 +85,18 @@ bool ObjetoDelEscenario::marcarComoRecolectado()
     return true;
 }
 
-void ObjetoDelEscenario::revelarSiScoobyEstaCerca(const Scooby& scooby)
+void ObjetoDelEscenario::revelarSiScoobyEstaCerca(const Scooby& scooby, bool esDeNoche, double radioDeLinterna)
 {
-    if (!estaActivo || esVisible || categoria != CategoriaDeObjeto::MarcaEnSuelo) return;
-    constexpr double distanciaAlCuadrado = distanciaParaRevelarMarcaEnCasillas * distanciaParaRevelarMarcaEnCasillas;
+    if (!estaActivo || categoria != CategoriaDeObjeto::MarcaEnSuelo) return;
+    if (marcaRequiereLinterna && (!esDeNoche || radioDeLinterna <= 0.0)) {
+        esVisible = false;
+        return;
+    }
+    if (esVisible && !marcaRequiereLinterna) return;
+    const double radio = marcaRequiereLinterna ? std::min(radioDeLinterna, distanciaParaRevelarMarcaEnCasillas)
+        : distanciaParaRevelarMarcaEnCasillas;
     esVisible = CalculosEspaciales::calcularDistanciaAlCuadrado(posicionX, posicionY,
-        scooby.obtenerPosicionX(), scooby.obtenerPosicionY()) <= distanciaAlCuadrado;
+        scooby.obtenerPosicionX(), scooby.obtenerPosicionY()) <= radio * radio;
 }
 
 CoordenadaFisicaTresEjes ObjetoDelEscenario::obtenerPuntoDeImpactoPrevisto() const

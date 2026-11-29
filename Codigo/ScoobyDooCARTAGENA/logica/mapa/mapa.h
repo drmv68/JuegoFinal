@@ -2,6 +2,8 @@
 #define MAPA_H
 
 #include <vector>
+#include <utility>
+#include <cstddef>
 #include <QString>
 #include <cstdint>
 #include <cassert>
@@ -45,6 +47,7 @@ struct ReferenciaDelMapa {
 class Mapa final {
 public:
     static constexpr int limiteMaximoNodosExploradosAEstrella = 300;
+    static constexpr std::size_t capacidadMaximaColaAEstrella = 1u + 4u * limiteMaximoNodosExploradosAEstrella;
     static constexpr int tamanoLadoZonaTrampaEnCasillas       = 5;
     static constexpr int radioMitadZonaTrampaEnCasillas      = 2;
     static constexpr uint8_t banderaEncendida                = 1u;
@@ -74,6 +77,9 @@ public:
                                                  CoordenadaCasilla destino,
                                                  bool puedeEntrarAZonasRestringidas);
 
+    int obtenerUltimosNodosExplorados() const noexcept { return ultimosNodosExplorados; }
+    std::size_t obtenerCapacidadDeColaDeBusqueda() const noexcept { return bufferColaAbierta.capacity(); }
+
     void    desbloquearZonaCompleta(uint8_t numeroDeZona);
     void    cambiarBloqueoDeCasilla(int columna, int fila, bool bloquearPaso);
     QString obtenerSectorEnCasilla(CoordenadaCasilla casilla) const;
@@ -101,6 +107,9 @@ private:
     std::vector<int> bufferCostoG;
     std::vector<int> bufferCostoF;
     std::vector<int> bufferCameFrom;
+    using EntradaColaPrioridad = std::pair<int, int>;
+    std::vector<EntradaColaPrioridad> bufferColaAbierta;
+    int ultimosNodosExplorados = 0;
 
     inline int calcularIndiceLineal(int columna, int fila) const {
         return (fila * anchoEnCasillas) + columna;

@@ -17,6 +17,12 @@ public:
                                     std::vector<EfectoDeMisionEnElMundo>& efectos) override;
     bool responderAcertijo(int indice);
     int descartarOpcionPorGema();
+    const QString& obtenerClaveDelSiguienteInterlocutor() const
+    {
+        for (std::size_t indice=0;indice<clavesDePersonajesQueDebenHablarAntes.size();++indice)
+            if (!testigosConsultados[indice]) return clavesDePersonajesQueDebenHablarAntes[indice];
+        return claveDelPersonajeObjetivo;
+    }
     bool esperaRespuesta() const { return acertijoPendiente; }
     const QString& obtenerPreguntaDelAcertijo() const { return preguntaDelAcertijo; }
     const std::array<QString, cantidadDeOpciones>& obtenerOpcionesDeRespuesta() const { return opcionesDeRespuesta; }

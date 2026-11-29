@@ -1,5 +1,7 @@
 #include "juego/controlador_del_juego.h"
 #include "inteligencia/cerebro.h"
+#include "fisicas/tiro_parabolico.h"
+#include <algorithm>
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QStandardPaths>
@@ -120,6 +122,54 @@ public:
         comprobar(controlador.obtenerEtapaActual()==EtapaDelJuego::Derrota && motivo.contains(QStringLiteral("acusaci")),"Derrota por acusaciones");
 
         controlador.iniciarPartida(2,NivelDeDificultad::Medio,12345);
+        controlador.iniciarClimax();
+        for (auto& personaje : controlador.personajes) personaje->establecerPresencia(false);
+        auto* guardia=controlador.centinelaObservado;
+        comprobar(guardia!=nullptr,"Centinela para prueba de captura");
+        guardia->establecerPresencia(true);
+        guardia->establecerPosicion(controlador.scooby->obtenerPosicionX(),controlador.scooby->obtenerPosicionY());
+        controlador.resolverColisiones();
+        comprobar(controlador.obtenerEtapaActual()==EtapaDelJuego::Derrota && motivo.contains(QStringLiteral("capturado")),
+            "Derrota por captura durante climax");
+
+        controlador.iniciarPartida(2,NivelDeDificultad::Medio,12345);
+        controlador.iniciarClimax();
+        for (auto& personaje : controlador.personajes) personaje->establecerPresencia(false);
+        auto* trampaPropia=controlador.trampa.get();
+        const double centroPropioX=trampaPropia->obtenerPosicionX(),centroPropioY=trampaPropia->obtenerPosicionY();
+        controlador.scooby->establecerPosicion(centroPropioX,centroPropioY);
+        for (int cuadro=0;cuadro<70;++cuadro)
+            trampaPropia->armarSiScoobyMantieneLaInteraccion(*controlador.scooby,true,0.05);
+        comprobar(trampaPropia->obtenerEstadoActual()==EstadoDeLaTrampa::ArmadaInvisible,"Trampa propia armada");
+        trampaPropia->revisarSiScoobyOElVillanoPisanLaZona(*controlador.scooby,*controlador.villanoObservado);
+        comprobar(!trampaPropia->obtenerScoobyCayoEnLaTrampa(),"Puede abandonar la zona al armar");
+        const auto fuera=std::find_if(controlador.casillasAlcanzables.begin(),controlador.casillasAlcanzables.end(),
+            [trampaPropia](CoordenadaCasilla casilla){return !trampaPropia->contienePosicion(casilla.columna+0.5,casilla.fila+0.5);});
+        comprobar(fuera!=controlador.casillasAlcanzables.end(),"Salida de la trampa");
+        controlador.scooby->establecerPosicion(fuera->columna+0.5,fuera->fila+0.5);
+        trampaPropia->revisarSiScoobyOElVillanoPisanLaZona(*controlador.scooby,*controlador.villanoObservado);
+        controlador.scooby->establecerPosicion(centroPropioX,centroPropioY);
+        trampaPropia->revisarSiScoobyOElVillanoPisanLaZona(*controlador.scooby,*controlador.villanoObservado);
+        controlador.evaluarReglasDeFinDePartida();
+        comprobar(controlador.obtenerEtapaActual()==EtapaDelJuego::Derrota && motivo.contains(QStringLiteral("propia trampa")),
+            "Derrota por trampa propia");
+
+        controlador.iniciarPartida(2,NivelDeDificultad::Medio,12345);
+        controlador.iniciarClimax();
+        for (auto& personaje : controlador.personajes) personaje->establecerPresencia(false);
+        const double objetivoX=controlador.scooby->obtenerPosicionX(),objetivoY=controlador.scooby->obtenerPosicionY();
+        auto bala=std::make_unique<ObjetoDelEscenario>(CategoriaDeObjeto::BalaDeCanon,objetivoX-4.0,objetivoY);
+        auto tiro=std::make_unique<TiroParabolico>();
+        tiro->configurarDisparoHaciaUnPunto(objetivoX-4.0,objetivoY,1.0,objetivoX,objetivoY,1.0,TiroParabolico::gravedadTerrestreSimulada);
+        bala->asignarMovimientoMatematico(std::move(tiro));
+        for (int cuadro=0;cuadro<25 && !bala->obtuvoImpactoDeCanon();++cuadro) bala->avanzarUnCuadro(0.05);
+        comprobar(bala->obtuvoImpactoDeCanon(),"Impacto calculado por fisica parabolica");
+        controlador.objetos.push_back(std::move(bala));
+        controlador.resolverColisiones();
+        comprobar(controlador.obtenerEtapaActual()==EtapaDelJuego::Derrota && motivo.contains(QStringLiteral("cañón")),
+            "Derrota por canon durante climax");
+
+        controlador.iniciarPartida(2,NivelDeDificultad::Medio,12345);
         auto* trampa=controlador.trampa.get();
         const double centroX=trampa->obtenerPosicionX(), centroY=trampa->obtenerPosicionY();
         controlador.scooby->establecerPosicion(centroX,centroY);
@@ -141,7 +191,7 @@ public:
         controlador.regresarAlMenu();
         comprobar(!controlador.obtenerMapa() && !controlador.relojDeCuadros.isActive(),"Liberacion al regresar");
         comprobar(recursosNotificados>0,"Senales de recursos");
-        std::cout<<"Controlador: carga, tutorial, pausa, cuatro dificultades, acusaciones, derrotas y victoria comprobadas.\n";
+        std::cout<<"Controlador: carga, tutorial, pausa, cuatro dificultades, acusaciones, seis derrotas y victoria comprobadas.\n";
     }
 };
 

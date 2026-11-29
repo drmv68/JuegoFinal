@@ -30,6 +30,7 @@ ControladorDelJuego::ControladorDelJuego(QObject* padre) : QObject(padre)
     personajes.reserve(capacidadInicialDePersonajes);
     objetos.reserve(capacidadInicialDeObjetos);
     gestorDeGuardado.cargarPerfilDesdeDisco(perfil);
+    cargarBancos();
 }
 
 bool ControladorDelJuego::etapaPermiteSimular() const
@@ -365,15 +366,15 @@ void ControladorDelJuego::actualizarCuadro(double segundosTranscurridos)
         if (personaje->obtenerCerebroObservador() && personaje->obtenerCerebroObservador()->obtuvoDeteccionDeEsconditeAprendido())
             scooby->revelarPorVigilanciaCercana();
     }
+    double radio=radioDeLinterna;
+    if (obtenerNieblaActiva()) radio*=1.0-casoActivo->obtenerParametrosDelGiro().value(QStringLiteral("reduccionDeLaLinterna")).toDouble(0.3);
     for (auto& objeto : objetos) {
         objeto->avanzarUnCuadro(segundos);
-        objeto->revelarSiScoobyEstaCerca(*scooby);
+        objeto->revelarSiScoobyEstaCerca(*scooby,relojDiaNoche.esDeNoche(),radio);
     }
     resolverColisiones();
     if (!etapaPermiteSimular()) return;
     auto* interlocutor=resolverInteracciones(segundos);
-    double radio=radioDeLinterna;
-    if (obtenerNieblaActiva()) radio*=1.0-casoActivo->obtenerParametrosDelGiro().value(QStringLiteral("reduccionDeLaLinterna")).toDouble(0.3);
     const SituacionActualDelMundo situacion{*scooby,*mapa,ultimoEstadoDeTeclado,personajes,objetos,relojDiaNoche.esDeNoche(),
         interlocutor?interlocutor->obtenerNumeroDeSerie():-1,segundos,radio};
     const int pasoAnterior=casoActivo->obtenerPasoActualDeUbicacion();

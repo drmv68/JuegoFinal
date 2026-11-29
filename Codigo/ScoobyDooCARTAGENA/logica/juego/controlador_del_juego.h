@@ -76,6 +76,8 @@ public:
     void establecerNombreDelDetective(const QString& nombre);
     void establecerVolumenDelPerfil(double volumen);
 
+    const std::vector<CoordenadaCasilla>& obtenerCasillasCanones() const { return datosDelNivel.casillasCanones; }
+    const QJsonObject& obtenerBancoDeIdentidades() const { return bancoDeIdentidades; }
     const Mapa* obtenerMapa() const { return mapa.get(); }
     const Scooby* obtenerScooby() const { return scooby.get(); }
     const std::vector<std::unique_ptr<PersonajeNoJugable>>& obtenerPersonajes() const { return personajes; }
