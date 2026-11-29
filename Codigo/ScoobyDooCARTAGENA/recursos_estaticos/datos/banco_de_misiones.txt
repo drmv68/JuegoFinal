@@ -1,0 +1,171 @@
+{
+  "fijas": [
+    {
+      "codigo": 1,
+      "tipo": "hablar",
+      "titulo": "Parte del centinela",
+      "textoDeLaPista": "El centinela confirma el robo de provisiones. Investiga la lámpara de la taberna: su sombra no se mueve como un fantasma.",
+      "parametros": {
+        "rol": "CentinelaAlmacen",
+        "claveObjetivo": "CENTINELA_ALMACEN"
+      },
+      "efectosAlIniciar": [],
+      "efectosAlCompletar": [
+        {
+          "tipo": "EntregarGemas",
+          "cantidad": 1
+        }
+      ]
+    },
+    {
+      "codigo": 2,
+      "tipo": "pendulo",
+      "titulo": "La sombra que baila",
+      "textoDeLaPista": "La marca de tiza demuestra que la aparición es un montaje mecánico. El misterio continúa en la ciudad.",
+      "parametros": {},
+      "efectosAlIniciar": [],
+      "efectosAlCompletar": []
+    }
+  ],
+  "porPaso": {
+    "sector": [
+      {
+        "codigo": 11,
+        "tipo": "traer",
+        "titulo": "El testigo con miedo",
+        "textoDeLaPista": "El cantinero recuperó la calma y confirmó que el mecanismo se encuentra en {sector}.",
+        "parametros": {
+          "entrega": "cantinero",
+          "categoria": "PistaDeLugar",
+          "cantidad": 1,
+          "generaAlerta": false,
+          "usarArbustos": false
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 12,
+        "tipo": "hablar",
+        "titulo": "Dos versiones, una mentira",
+        "textoDeLaPista": "Al contrastar los testimonios, dedujiste que el sector correcto es {sector}.",
+        "parametros": {
+          "rol": "CentinelaAlmacen",
+          "claveObjetivo": "CENTINELA_ALMACEN",
+          "testigos": [
+            "CANTINERO",
+            "INFORMANTE"
+          ],
+          "pregunta": "El cantinero oyó engranajes. El informante dice que una sombra prueba que el fantasma atraviesa muros. ¿Qué versión confunde una suposición con una prueba?",
+          "opciones": [
+            "El cantinero oyó engranajes.",
+            "Una sombra demuestra que el fantasma atraviesa muros.",
+            "Los sonidos pueden proceder de un mecanismo."
+          ],
+          "respuestaCorrecta": 1
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 13,
+        "tipo": "examinar",
+        "titulo": "Huellas de lodo",
+        "textoDeLaPista": "Las huellas conducen hacia {sector}.",
+        "parametros": {
+          "objetivo": "sector",
+          "soloDeNoche": false,
+          "sensorSonoro": false
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      }
+    ],
+    "referencia": [
+      {
+        "codigo": 21,
+        "tipo": "traer",
+        "titulo": "Contrabando en los arbustos",
+        "textoDeLaPista": "Los tres sacos escondían un recibo con la referencia: {referencia}.",
+        "parametros": {
+          "entrega": "cantinero",
+          "categoria": "PistaDeLugar",
+          "cantidad": 3,
+          "generaAlerta": true,
+          "usarArbustos": true
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 22,
+        "tipo": "hablar",
+        "titulo": "El acertijo del vigía",
+        "textoDeLaPista": "El vigía descifró el pergamino: la referencia es {referencia}.",
+        "parametros": {
+          "rol": "CiudadanoInformativo",
+          "claveObjetivo": "INFORMANTE",
+          "pregunta": "El pergamino dice: subo por los aires, regreso por mi peso y dibujo un arco. ¿Qué objeto de la muralla describe?",
+          "opciones": [
+            "Una bala de cañón.",
+            "Una lámpara colgada de una cadena.",
+            "Una rueda de carro."
+          ],
+          "respuestaCorrecta": 0
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 23,
+        "tipo": "examinar",
+        "titulo": "El recibo del almacén",
+        "textoDeLaPista": "El recibo de las provisiones indica {referencia}.",
+        "parametros": {
+          "objetivo": "almacen",
+          "soloDeNoche": false,
+          "sensorSonoro": false
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      }
+    ],
+    "marca": [
+      {
+        "codigo": 31,
+        "tipo": "examinar",
+        "titulo": "Tinta que brilla de noche",
+        "textoDeLaPista": "La linterna revela {marca}. Ya puedes armar la trampa.",
+        "parametros": {
+          "objetivo": "trampa",
+          "soloDeNoche": true,
+          "sensorSonoro": false
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 32,
+        "tipo": "pendulo",
+        "titulo": "La sombra de la lámpara",
+        "textoDeLaPista": "La sombra reveló el último mensaje: busca {marca} en la zona indicada. Ya puedes armar la trampa.",
+        "parametros": {},
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      },
+      {
+        "codigo": 33,
+        "tipo": "examinar",
+        "titulo": "Caliente o frío",
+        "textoDeLaPista": "El sensor confirmó {marca}. Ya puedes armar la trampa.",
+        "parametros": {
+          "objetivo": "trampa",
+          "soloDeNoche": false,
+          "sensorSonoro": true
+        },
+        "efectosAlIniciar": [],
+        "efectosAlCompletar": []
+      }
+    ]
+  }
+}

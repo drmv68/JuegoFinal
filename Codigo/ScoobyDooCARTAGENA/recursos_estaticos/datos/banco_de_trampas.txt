@@ -1,0 +1,24 @@
+{
+  "trampas": [
+    {
+      "nombre": "Jaula",
+      "descripcionDeLaMarca": "la tierra removida con marcas de una jaula",
+      "dibujo": "jaula"
+    },
+    {
+      "nombre": "Red",
+      "descripcionDeLaMarca": "la tierra removida con marcas de cuerda",
+      "dibujo": "red"
+    },
+    {
+      "nombre": "Cepo",
+      "descripcionDeLaMarca": "la tierra removida junto al mecanismo del cepo",
+      "dibujo": "cepo"
+    },
+    {
+      "nombre": "Cajón",
+      "descripcionDeLaMarca": "la tierra removida sobre el cajón oculto",
+      "dibujo": "cajon"
+    }
+  ]
+}

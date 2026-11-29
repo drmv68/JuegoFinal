@@ -1,0 +1,198 @@
+{
+  "CENTINELA_ALMACEN": {
+    "sinPistas": [
+      "Detective, alguien roba las provisiones durante la noche. Investiga la lámpara de la taberna."
+    ],
+    "conPistas": [
+      "Contrasta lo que dicen el cantinero y el informante. No toda sombra es una prueba."
+    ],
+    "repetido": [
+      "Mantén distancia de los guardias y revisa tus anotaciones."
+    ],
+    "reaccionAcusacion": [
+      "¡Revisa las evidencias antes de acusar!"
+    ]
+  },
+  "CANTINERO": {
+    "sinPistas": [
+      "Anoche escuché un ruido de engranajes. Estoy nervioso; tráeme agua si hace falta."
+    ],
+    "conPistas": [
+      "Los sacos y recibos pueden ayudarte. No olvides lo que anotaste."
+    ],
+    "repetido": [
+      "Ya te conté lo que oí. Ten cuidado con los secuaces."
+    ],
+    "reaccionAcusacion": [
+      "¡Solo soy el cantinero!"
+    ]
+  },
+  "INFORMANTE": {
+    "sinPistas": [
+      "Vi una sombra junto a la muralla. Tal vez atraviese los muros, pero no puedo asegurarlo."
+    ],
+    "conPistas": [
+      "El pergamino del vigía habla de un objeto que sube y cae en arco."
+    ],
+    "repetido": [
+      "El misterio está en las pruebas, no en los rumores."
+    ],
+    "reaccionAcusacion": [
+      "¡No me culpes sin pruebas!"
+    ]
+  },
+  "VELMA": {
+    "sinPistas": [
+      "Tráeme las evidencias que encuentres. Las compararé con los rasgos de las cinco fichas."
+    ],
+    "conPistas": [
+      "Cada rasgo confirmado permite descartar sospechosos incompatibles."
+    ],
+    "repetido": [
+      "No olvides entregarme las evidencias antes de acusar."
+    ],
+    "reaccionAcusacion": [
+      "Una acusación necesita razonamiento, no suerte."
+    ]
+  },
+  "FRED": {
+    "sinPistas": [
+      "Puedo cambiar una gema por provisiones cuando esté disponible."
+    ],
+    "conPistas": [
+      "Vuelve al almacén con los suministros que recogiste."
+    ],
+    "repetido": [
+      "Aún estoy preparando las provisiones."
+    ],
+    "reaccionAcusacion": [
+      "Primero aseguremos las provisiones."
+    ]
+  },
+  "SHAGGY": {
+    "sinPistas": [
+      "¡Scooby! Mira las pistas del cuaderno y no te acerques a los guardias."
+    ],
+    "conPistas": [
+      "Busca marcas en el suelo cerca de la referencia indicada."
+    ],
+    "repetido": [
+      "¡Qué miedo! Revisa la última pista."
+    ],
+    "reaccionAcusacion": [
+      "¡Yo solo busco comida!"
+    ]
+  },
+  "DAPHNE": {
+    "sinPistas": [
+      "Si te persiguen, ven conmigo: puedo ayudarte a ocultarte un momento."
+    ],
+    "conPistas": [
+      "Espera a que termine mi descanso antes de volver a pedir ayuda."
+    ],
+    "repetido": [
+      "Ten cuidado con la trampa después de armarla."
+    ],
+    "reaccionAcusacion": [
+      "No te precipites."
+    ]
+  },
+  "SECUAZ": {
+    "sinPistas": [
+      "Sigue tu camino."
+    ],
+    "conPistas": [
+      "No entres en zonas restringidas."
+    ],
+    "repetido": [
+      "Continúa."
+    ],
+    "reaccionAcusacion": [
+      "Regresa a la plaza."
+    ]
+  },
+  "CIUDADANO": {
+    "sinPistas": [
+      "La ciudad está inquieta."
+    ],
+    "conPistas": [
+      "Consulta tu libreta."
+    ],
+    "repetido": [
+      "No sé más."
+    ],
+    "reaccionAcusacion": [
+      "No tengo nada que ocultar."
+    ]
+  },
+  "ANIBAL": {
+    "sinPistas": [
+      "Mi oficio me mantiene ocupado en la ciudad."
+    ],
+    "conPistas": [
+      "Comprueba los rasgos antes de sacar conclusiones."
+    ],
+    "repetido": [
+      "Ya te dije lo que sé."
+    ],
+    "reaccionAcusacion": [
+      "¡Esa acusación es injusta! Revisa tus pruebas."
+    ]
+  },
+  "DANIEL": {
+    "sinPistas": [
+      "Mi oficio me mantiene ocupado en la ciudad."
+    ],
+    "conPistas": [
+      "Comprueba los rasgos antes de sacar conclusiones."
+    ],
+    "repetido": [
+      "Ya te dije lo que sé."
+    ],
+    "reaccionAcusacion": [
+      "¡Esa acusación es injusta! Revisa tus pruebas."
+    ]
+  },
+  "SOLARTE": {
+    "sinPistas": [
+      "Mi oficio me mantiene ocupado en la ciudad."
+    ],
+    "conPistas": [
+      "Comprueba los rasgos antes de sacar conclusiones."
+    ],
+    "repetido": [
+      "Ya te dije lo que sé."
+    ],
+    "reaccionAcusacion": [
+      "¡Esa acusación es injusta! Revisa tus pruebas."
+    ]
+  },
+  "SOFIA": {
+    "sinPistas": [
+      "Mi oficio me mantiene ocupado en la ciudad."
+    ],
+    "conPistas": [
+      "Comprueba los rasgos antes de sacar conclusiones."
+    ],
+    "repetido": [
+      "Ya te dije lo que sé."
+    ],
+    "reaccionAcusacion": [
+      "¡Esa acusación es injusta! Revisa tus pruebas."
+    ]
+  },
+  "RICHI": {
+    "sinPistas": [
+      "Mi oficio me mantiene ocupado en la ciudad."
+    ],
+    "conPistas": [
+      "Comprueba los rasgos antes de sacar conclusiones."
+    ],
+    "repetido": [
+      "Ya te dije lo que sé."
+    ],
+    "reaccionAcusacion": [
+      "¡Esa acusación es injusta! Revisa tus pruebas."
+    ]
+  }
+}
