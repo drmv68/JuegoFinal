@@ -33,9 +33,11 @@ void PersonajeNoJugable::establecerPresencia(bool presente)
 
 void PersonajeNoJugable::asignarMovimientoDeRecorrido(std::unique_ptr<MovimientoBase> nuevoMovimiento)
 {
-    if (rol != TipoRolDelPersonaje::CentinelaAlmacen || !dynamic_cast<MovimientoCircular*>(nuevoMovimiento.get()))
+    auto* circular = dynamic_cast<MovimientoCircular*>(nuevoMovimiento.get());
+    if (rol != TipoRolDelPersonaje::CentinelaAlmacen || !circular)
         throw std::invalid_argument("El recorrido circular corresponde al centinela.");
     movimientoDeRecorrido = std::move(nuevoMovimiento);
+    recorridoCircularObservado = circular;
     const auto posicion = movimientoDeRecorrido->avanzarYCalcularPosicion(0.0);
     establecerPosicion(posicion.posicionX, posicion.posicionY);
     destinoActual = obtenerCasillaActual();
@@ -93,7 +95,10 @@ void PersonajeNoJugable::asignarCerebro(std::unique_ptr<CerebroBase> nuevoCerebr
 
 void PersonajeNoJugable::pensarYActuar(const Scooby& scooby, Mapa& mapa, BuzonCompartidoDeAvisos& buzon, AzarConSemilla& azar, double segundosTranscurridos)
 {
-    if (estaActivo && cerebro) cerebro->actualizarCerebroEnCuadro(*this, scooby, mapa, buzon, azar, segundosTranscurridos);
+    if (!estaActivo) return;
+    if (recorridoCircularObservado && recorridoCircularObservado->correspondeVariarPatrulla())
+        recorridoCircularObservado->variarUnSoloParametroDePatrulla(azar);
+    if (cerebro) cerebro->actualizarCerebroEnCuadro(*this, scooby, mapa, buzon, azar, segundosTranscurridos);
 }
 
 void PersonajeNoJugable::activarEstadoDePanico()
