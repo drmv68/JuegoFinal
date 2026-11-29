@@ -23,3 +23,9 @@ jobs:
           g++ -std=c++17 -O2 -Wall -Wextra -pedantic -Ilogica pruebas/fundamentos.cpp logica/juego/dificultad.cpp logica/juego/recursos_de_la_partida.cpp logica/juego/reloj_dia_noche.cpp logica/guardado/gestor_de_guardado.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_fundamentos
       - name: Ejecutar fundamentos
         run: /tmp/pruebas_fundamentos
+      - name: Compilar y ejecutar elementos cuando esten disponibles
+        run: |
+          if test -f pruebas/elementos.cpp; then
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/elementos.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/objeto_del_escenario.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/trampa.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_elementos
+            /tmp/pruebas_elementos
+          fi
