@@ -1,0 +1,91 @@
+{
+  "rasgos": [
+    {
+      "codigo": 0,
+      "nombre": "Botón dorado",
+      "imagen": "boton_dorado"
+    },
+    {
+      "codigo": 1,
+      "nombre": "Pluma con tinta",
+      "imagen": "pluma_con_tinta"
+    },
+    {
+      "codigo": 2,
+      "nombre": "Frasco de botica",
+      "imagen": "frasco_de_botica"
+    },
+    {
+      "codigo": 3,
+      "nombre": "Cera de vela",
+      "imagen": "cera_de_vela"
+    },
+    {
+      "codigo": 4,
+      "nombre": "Pólvora",
+      "imagen": "polvora"
+    }
+  ],
+  "identidades": [
+    {
+      "nombre": "Aníbal",
+      "oficio": "Contador de la Real Hacienda",
+      "rasgos": [
+        0,
+        1,
+        3
+      ],
+      "retrato": "retrato_anibal",
+      "fragmentoDeCarta": "I. Las provisiones salen de la ciudad bajo el amparo de la oscuridad.",
+      "fraseAlSerDescubierto": "¡Y yo que creía que nadie revisaría mis cuentas!"
+    },
+    {
+      "nombre": "Daniel",
+      "oficio": "Boticario",
+      "rasgos": [
+        1,
+        2,
+        3
+      ],
+      "retrato": "retrato_daniel",
+      "fragmentoDeCarta": "II. El disfraz distrae a los vigías mientras se mueven los cargamentos.",
+      "fraseAlSerDescubierto": "¡Mis frascos y mis velas me delataron!"
+    },
+    {
+      "nombre": "Solarte",
+      "oficio": "Escribano de la guarnición",
+      "rasgos": [
+        0,
+        1,
+        4
+      ],
+      "retrato": "retrato_solarte",
+      "fragmentoDeCarta": "III. Los recibos falsos ocultan el destino de los suministros.",
+      "fraseAlSerDescubierto": "¡Mi propio registro terminó siendo la prueba!"
+    },
+    {
+      "nombre": "Sofía",
+      "oficio": "Encargada de la sacristía",
+      "rasgos": [
+        0,
+        2,
+        3
+      ],
+      "retrato": "retrato_sofia",
+      "fragmentoDeCarta": "IV. Las marcas de tiza señalan los mecanismos y los escondites.",
+      "fraseAlSerDescubierto": "¡No esperaba que siguieran las marcas!"
+    },
+    {
+      "nombre": "Richi",
+      "oficio": "Capitán de víveres",
+      "rasgos": [
+        0,
+        2,
+        4
+      ],
+      "retrato": "retrato_richi",
+      "fragmentoDeCarta": "V. El miedo sostiene el engaño; al revelar sus mecanismos, se rompe el asedio.",
+      "fraseAlSerDescubierto": "¡Lo habría conseguido de no ser por este detective!"
+    }
+  ]
+}

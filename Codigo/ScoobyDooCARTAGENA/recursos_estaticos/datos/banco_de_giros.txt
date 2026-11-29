@@ -1,0 +1,23 @@
+{
+  "giros": [
+    {
+      "tipo": "CambioDeGuardia",
+      "descripcion": "Los secuaces cambian sus recorridos durante veinte segundos.",
+      "duracionEnSegundos": 20
+    },
+    {
+      "tipo": "NieblaDelPuerto",
+      "descripcion": "La niebla reduce el alcance nocturno de la linterna.",
+      "reduccionDeLaLinterna": 0.3
+    },
+    {
+      "tipo": "BombardeoIngles",
+      "descripcion": "Los cañones disparan con intervalos más cortos durante la noche.",
+      "factorDeAceleracionDeCanones": 0.6
+    },
+    {
+      "tipo": "RumorFalso",
+      "descripcion": "Circula una pista sin confirmar; contrasta los testimonios."
+    }
+  ]
+}

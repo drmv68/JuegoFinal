@@ -6,6 +6,8 @@ on:
       - logica-elementos
       - logica-inteligencia
       - logica-investigacion
+      - contenido-del-juego
+      - logica-juego
       - integracion-final
   workflow_dispatch:
 jobs:
@@ -40,4 +42,11 @@ jobs:
           if test -f pruebas/investigacion.cpp; then
             g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/investigacion.cpp logica/investigacion/caso.cpp logica/investigacion/acusacion.cpp logica/investigacion/misiones/*.cpp logica/inteligencia/cerebro.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/objeto_del_escenario.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp logica/juego/dificultad.cpp logica/juego/recursos_de_la_partida.cpp logica/juego/reloj_dia_noche.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_investigacion
             /tmp/pruebas_investigacion
+          fi
+      - name: Compilar y verificar contenido de los recursos Qt
+        run: |
+          if test -f pruebas/contenido.cpp; then
+            /usr/lib/qt6/libexec/rcc -name recursos recursos_estaticos/recursos.qrc -o /tmp/recursos_contenido.cpp
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/contenido.cpp /tmp/recursos_contenido.cpp logica/investigacion/caso.cpp logica/investigacion/misiones/*.cpp logica/mapa/cargador_de_niveles.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/inteligencia/cerebro.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/objeto_del_escenario.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_contenido
+            /tmp/pruebas_contenido
           fi
