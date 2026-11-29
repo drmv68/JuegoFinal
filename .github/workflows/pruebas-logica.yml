@@ -1,0 +1,25 @@
+name: Pruebas de logica
+on:
+  push:
+    branches:
+      - logica-fundamentos
+      - logica-elementos
+      - logica-inteligencia
+      - logica-investigacion
+      - integracion-final
+  workflow_dispatch:
+jobs:
+  fundamentos:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: Codigo/ScoobyDooCARTAGENA
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt Core
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev
+      - name: Compilar pruebas de fundamentos
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -pedantic -Ilogica pruebas/fundamentos.cpp logica/juego/dificultad.cpp logica/juego/recursos_de_la_partida.cpp logica/juego/reloj_dia_noche.cpp logica/guardado/gestor_de_guardado.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_fundamentos
+      - name: Ejecutar fundamentos
+        run: /tmp/pruebas_fundamentos
