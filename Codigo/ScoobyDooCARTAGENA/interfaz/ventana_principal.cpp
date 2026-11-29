@@ -1,11 +1,11 @@
 #include "ventana_principal.h"
-#include "escena/proyeccion_isometrica.h"
+#include "escena/vista_del_juego.h"
 
 #include <QCloseEvent>
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLabel>
-#include <QPainter>
+#include <QHBoxLayout>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
@@ -15,35 +15,11 @@ constexpr int anchoInicialDeVentana = 960;
 constexpr int altoInicialDeVentana = 640;
 constexpr int anchoMinimoDeVentana = 640;
 constexpr int altoMinimoDeVentana = 480;
-constexpr int ladoDeCuadriculaDePrueba = 8;
-constexpr int margenSuperiorDeCuadricula = 24;
+constexpr int anchoDeMapaDePrueba = 12;
+constexpr int altoDeMapaDePrueba = 10;
 constexpr int margenDelContenedor = 24;
 constexpr int espaciadoDelContenedor = 12;
-
-class CuadriculaDePrueba final : public QWidget {
-public:
-    using QWidget::QWidget;
-
-protected:
-    void paintEvent(QPaintEvent*) override
-    {
-        QPainter pintor(this);
-        pintor.setRenderHint(QPainter::Antialiasing);
-        pintor.fillRect(rect(), QColor("#122126"));
-        ProyeccionIsometrica proyeccion(QPointF(width() / 2.0, margenSuperiorDeCuadricula));
-        pintor.setPen(QColor("#506b62"));
-
-        for (int fila = 0; fila < ladoDeCuadriculaDePrueba; ++fila) {
-            for (int columna = 0; columna < ladoDeCuadriculaDePrueba; ++columna) {
-                const bool esBorde = fila == 0 || columna == 0
-                    || fila == ladoDeCuadriculaDePrueba - 1
-                    || columna == ladoDeCuadriculaDePrueba - 1;
-                pintor.setBrush(esBorde ? QColor("#344e48") : QColor("#b69a6c"));
-                pintor.drawPolygon(proyeccion.obtenerRomboDeCasilla(columna, fila));
-            }
-        }
-    }
-};
+constexpr double oscuridadDePrueba = 0.85;
 }
 
 VentanaPrincipal::VentanaPrincipal(QWidget* padre)
@@ -61,15 +37,45 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     distribucion->setSpacing(espaciadoDelContenedor);
     auto* titulo = new QLabel(QStringLiteral("Scooby-Doo en Cartagena"), pantallaInicial);
     titulo->setAlignment(Qt::AlignCenter);
-    auto* descripcion = new QLabel(QStringLiteral("Vista técnica de la proyección isométrica 64 × 32.\n"
-                                                  "La lógica y los recursos del juego aún no están conectados."),
+    auto* descripcion = new QLabel(QStringLiteral("Demostración técnica de escena • Mapa y personajes provisionales"),
                                   pantallaInicial);
     descripcion->setAlignment(Qt::AlignCenter);
-    auto* cuadricula = new CuadriculaDePrueba(pantallaInicial);
+    auto* cuadricula = new VistaDelJuego(pantallaInicial);
+    QVector<CasillaVisual> casillas;
+    casillas.reserve(anchoDeMapaDePrueba * altoDeMapaDePrueba);
+    for (int fila = 0; fila < altoDeMapaDePrueba; ++fila) {
+        for (int columna = 0; columna < anchoDeMapaDePrueba; ++columna) {
+            const bool borde = fila == 0 || columna == 0 || fila == altoDeMapaDePrueba - 1
+                            || columna == anchoDeMapaDePrueba - 1;
+            const bool camino = fila == altoDeMapaDePrueba / 2 || columna == anchoDeMapaDePrueba / 2;
+            casillas.append(CasillaVisual{QColor(borde ? "#45685e" : camino ? "#b79b70" : "#758653"), borde, {}});
+        }
+    }
+    cuadricula->establecerMapa(anchoDeMapaDePrueba, altoDeMapaDePrueba, casillas);
+    cuadricula->establecerCamara(QPointF(6, 5), false);
+    cuadricula->establecerPosicionDeScooby(QPointF(6.5, 5.5));
+    cuadricula->establecerElementos({
+        {QPointF(6.5, 5.5), 0.0, 1.0, QColor("#c9894e"), {}, 12.0, true},
+        {QPointF(4.5, 5.5), 0.0, 1.0, QColor("#c4b4e2"), {}, 10.0, true},
+        {QPointF(7.5, 3.5), 0.0, 1.0, QColor("#d0c272"), {}, 11.0, true}
+    });
+    cuadricula->establecerAvisos({{QPointF(8.5, 6.5), QColor(200, 65, 55, 90), 1.0}});
+    auto* botonNoche = new QPushButton(QStringLiteral("Noche"), pantallaInicial);
+    botonNoche->setCheckable(true);
+    connect(botonNoche, &QPushButton::toggled, cuadricula, [cuadricula](bool noche) {
+        cuadricula->establecerAtmosfera(noche ? oscuridadDePrueba : 0.0, false);
+        cuadricula->activarTransicion();
+    });
+    auto* botonTemblor = new QPushButton(QStringLiteral("Temblor"), pantallaInicial);
+    connect(botonTemblor, &QPushButton::clicked, cuadricula, &VistaDelJuego::activarTemblor);
+    auto* controles = new QHBoxLayout;
+    controles->addWidget(botonNoche);
+    controles->addWidget(botonTemblor);
     auto* botonSalir = new QPushButton(QStringLiteral("Salir"), pantallaInicial);
     distribucion->addWidget(titulo);
     distribucion->addWidget(descripcion);
     distribucion->addWidget(cuadricula, 1);
+    distribucion->addLayout(controles);
     distribucion->addWidget(botonSalir);
     connect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
     agregarPantalla(pantallaInicial);
