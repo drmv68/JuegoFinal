@@ -1,0 +1,90 @@
+name: Trasladar avances de la interfaz
+on:
+  push:
+    branches: [traslado-interfaz]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  traslado:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Obtener repositorio de entrega
+        uses: actions/checkout@v4
+        with:
+          ref: afe1b8434cceeb4889d4d3e84cd495363814f044
+          path: destino
+      - name: Obtener avance de menus
+        uses: actions/checkout@v4
+        with:
+          repository: Jsolarte8/Juego-Final-Info-2-
+          ref: ed1254536f56e018ff4cf49435d3b5036060513a
+          path: menus
+          persist-credentials: false
+      - name: Obtener juego integrado
+        uses: actions/checkout@v4
+        with:
+          repository: Jsolarte8/Juego-Final-Info-2-
+          ref: 28bcea1ca9017b91273bdb32602998333eb290d5
+          path: juego
+          persist-credentials: false
+      - name: Obtener guia del jugador
+        uses: actions/checkout@v4
+        with:
+          repository: Jsolarte8/Juego-Final-Info-2-
+          ref: 90052b5156db0cc67f0609883ce6e72b8327be32
+          path: final
+          persist-credentials: false
+      - name: Organizar y subir avances
+        shell: bash
+        run: |
+          set -euo pipefail
+          raiz=Codigo/ScoobyDooCARTAGENA
+          destino="$GITHUB_WORKSPACE/destino/$raiz"
+          menus="$GITHUB_WORKSPACE/menus/$raiz"
+          juego="$GITHUB_WORKSPACE/juego/$raiz"
+          final="$GITHUB_WORKSPACE/final/$raiz"
+          cd "$GITHUB_WORKSPACE/destino"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for carpeta in menus paneles escena; do
+            cp -a "$menus/interfaz/$carpeta/." "$destino/interfaz/$carpeta/"
+          done
+          cp "$menus/interfaz/ventana_principal.cpp" "$destino/interfaz/"
+          cp "$menus/interfaz/README_INTERFAZ_MENUS.md" "$menus/interfaz/README_INTERFAZ_PANELES.md" "$menus/interfaz/README_OPTIMIZACION.md" "$destino/interfaz/"
+          git add -- "$raiz/interfaz"
+          git commit -m "Se agregan los menus y paneles del juego"
+          git branch interfaz-menus
+          for carpeta in imagenes sonidos; do
+            cp -a "$final/recursos_estaticos/$carpeta/." "$destino/recursos_estaticos/$carpeta/"
+          done
+          cp "$final/recursos_estaticos/recursos_graficos.qrc" "$final/recursos_estaticos/recursos.qrc" "$final/recursos_estaticos/icono_windows.rc.in" "$destino/recursos_estaticos/"
+          cp "$final/recursos_estaticos/mapas/configuracion_visual.json" "$destino/recursos_estaticos/mapas/"
+          mkdir -p "$destino/utilidades"
+          cp "$final/utilidades/importar_recursos_graficos.py" "$destino/utilidades/"
+          git add -- "$raiz/recursos_estaticos" "$raiz/utilidades"
+          git commit -m "Se incorporan los recursos visuales y sonidos"
+          git branch recursos-del-juego
+          for carpeta in efectos escena menus paneles sonido; do
+            cp -a "$juego/interfaz/$carpeta/." "$destino/interfaz/$carpeta/"
+          done
+          cp "$juego/interfaz/ventana_principal.cpp" "$juego/interfaz/ventana_principal.h" "$juego/interfaz/README_INTEGRACION.md" "$juego/interfaz/README_INTERFAZ_SONIDO.md" "$destino/interfaz/"
+          cp "$juego/CMakeLists.txt" "$destino/"
+          cp "$juego/pruebas/interfaz.cpp" "$juego/pruebas/rendimiento.cpp" "$juego/pruebas/README_RENDIMIENTO.md" "$destino/pruebas/"
+          mkdir -p "$destino/ejecutable"
+          cp "$juego/ejecutable/LEEME.txt" "$destino/ejecutable/"
+          git add -- "$raiz"
+          git commit -m "Se conecta la interfaz con el juego completo"
+          git branch integracion-grafica
+          for carpeta in efectos escena menus paneles sonido; do
+            cp -a "$final/interfaz/$carpeta/." "$destino/interfaz/$carpeta/"
+          done
+          cp "$final/interfaz/ventana_principal.cpp" "$final/interfaz/ventana_principal.h" "$final/interfaz/README_INTEGRACION.md" "$destino/interfaz/"
+          cp "$final/CMakeLists.txt" "$destino/"
+          cp "$final/pruebas/interfaz.cpp" "$destino/pruebas/"
+          git add -- "$raiz"
+          git commit -m "Se agrega la guia y las ayudas para el jugador"
+          git branch guia-jugador
+          git diff --exit-code afe1b8434cceeb4889d4d3e84cd495363814f044 HEAD -- "$raiz/logica" "$raiz/pruebas/controlador.cpp" "$raiz/recursos_estaticos/datos"
+          git push --atomic origin interfaz-menus recursos-del-juego integracion-grafica guia-jugador
+          git log -4 --oneline
