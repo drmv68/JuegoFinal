@@ -253,6 +253,7 @@ void ControladorDelJuego::procesarEntradaTeclado(const EstadoDeTeclado& teclado)
 {
     if (!etapaPermiteSimular()) return;
     const bool pulsacion = ultimoEstadoDeTeclado.interactuarRecienPulsado
+        || teclado.interactuarRecienPulsado
         || (teclado.interactuarPresionado && !ultimoEstadoDeTeclado.interactuarPresionado);
     ultimoEstadoDeTeclado = teclado;
     ultimoEstadoDeTeclado.interactuarRecienPulsado = pulsacion;
