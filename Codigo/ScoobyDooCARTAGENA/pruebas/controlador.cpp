@@ -38,6 +38,14 @@ public:
         comprobar(controlador.obtenerEtapaActual()==EtapaDelJuego::TutorialNivelUno && controlador.obtenerMapa(),"Carga tutorial");
         comprobar(controlador.obtenerMapa()->obtenerAnchoEnCasillas()==36 && cambiosDeNivel==1,"Dimensiones y senal tutorial");
         comprobar(controlador.relojDeCuadros.isActive(),"Temporizador activo");
+        EstadoDeTeclado pulsacionRapida;
+        pulsacionRapida.interactuarRecienPulsado=true;
+        controlador.procesarEntradaTeclado(pulsacionRapida);
+        controlador.procesarEntradaTeclado({});
+        comprobar(controlador.ultimoEstadoDeTeclado.interactuarRecienPulsado,"Conserva pulsacion rapida entre cuadros");
+        controlador.pausarPartida();
+        comprobar(!controlador.ultimoEstadoDeTeclado.interactuarRecienPulsado,"Pausa limpia pulsaciones pendientes");
+        controlador.reanudarPartida();
         const auto tiempo=controlador.obtenerReloj().obtenerSegundosRestantes();
         controlador.pausarPartida();
         controlador.actualizarCuadro(0.05);
