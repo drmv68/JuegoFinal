@@ -26,6 +26,12 @@ jobs:
       - name: Compilar y ejecutar elementos cuando esten disponibles
         run: |
           if test -f pruebas/elementos.cpp; then
-            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/elementos.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/objeto_del_escenario.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/trampa.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_elementos
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/elementos.cpp logica/inteligencia/cerebro.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/objeto_del_escenario.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/trampa.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_elementos
             /tmp/pruebas_elementos
+          fi
+      - name: Compilar y ejecutar inteligencia cuando este disponible
+        run: |
+          if test -f pruebas/inteligencia.cpp; then
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/inteligencia.cpp logica/inteligencia/cerebro.cpp logica/inteligencia/cerebro_ciudadano_y_amigo.cpp logica/inteligencia/cerebro_secuaz.cpp logica/inteligencia/cerebro_villano.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/movimiento_circular.cpp logica/juego/dificultad.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_inteligencia
+            /tmp/pruebas_inteligencia
           fi

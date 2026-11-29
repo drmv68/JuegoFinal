@@ -6,6 +6,11 @@
 #include <QString>
 #include <memory>
 
+class CerebroBase;
+class Scooby;
+class AzarConSemilla;
+struct BuzonCompartidoDeAvisos;
+
 enum class TipoRolDelPersonaje : uint8_t {
     CiudadanoInformativo, AmigoVelma, AmigoFred, AmigoShaggy, AmigoDaphne,
     SecuazVigilante, CentinelaAlmacen, VillanoFantasma
@@ -28,6 +33,13 @@ public:
     static constexpr double velocidadMaximaSegura = 1.0 / segundosMaximosPorCuadro;
 
     PersonajeNoJugable(TipoRolDelPersonaje rolAsignado, double posicionInicialX, double posicionInicialY);
+    ~PersonajeNoJugable() override;
+    void asignarCerebro(std::unique_ptr<CerebroBase> nuevoCerebro);
+    const CerebroBase* obtenerCerebroObservador() const { return cerebro.get(); }
+    CerebroBase* modificarCerebro() { return cerebro.get(); }
+    void pensarYActuar(const Scooby& scooby, Mapa& mapa, BuzonCompartidoDeAvisos& buzon, AzarConSemilla& azar, double segundosTranscurridos);
+    void activarEstadoDePanico();
+    void detenerMovimiento() { estaCaminando = false; }
     void avanzarUnCuadro(double segundosTranscurridos) override;
     void asignarMovimientoDeRecorrido(std::unique_ptr<MovimientoBase> nuevoMovimiento);
     void moverHacia(double destinoX, double destinoY, const Mapa& mapa, double segundosTranscurridos);
@@ -48,6 +60,7 @@ public:
 
 private:
     TipoRolDelPersonaje rol;
+    std::unique_ptr<CerebroBase> cerebro;
     std::unique_ptr<MovimientoBase> movimientoDeRecorrido;
     IconoSobreLaCabeza iconoSobreLaCabeza = IconoSobreLaCabeza::Ninguno;
     ServicioDeAmigo servicioDisponible = ServicioDeAmigo::Ninguno;

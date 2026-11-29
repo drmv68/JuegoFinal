@@ -1,4 +1,5 @@
 #include "personajes/personaje_no_jugable.h"
+#include "inteligencia/cerebro.h"
 #include "fisicas/movimiento_circular.h"
 #include "mapa/mapa.h"
 #include <cmath>
@@ -81,4 +82,21 @@ void PersonajeNoJugable::moverHacia(double destinoX, double destinoY, const Mapa
     const bool puedeEntrarAZonasRestringidas = rol == TipoRolDelPersonaje::SecuazVigilante
         || rol == TipoRolDelPersonaje::CentinelaAlmacen || rol == TipoRolDelPersonaje::VillanoFantasma;
     estaCaminando = moverValidandoPorEjes(diferenciaX * factor, diferenciaY * factor, mapa, puedeEntrarAZonasRestringidas);
+}
+
+PersonajeNoJugable::~PersonajeNoJugable() = default;
+
+void PersonajeNoJugable::asignarCerebro(std::unique_ptr<CerebroBase> nuevoCerebro)
+{
+    cerebro = std::move(nuevoCerebro);
+}
+
+void PersonajeNoJugable::pensarYActuar(const Scooby& scooby, Mapa& mapa, BuzonCompartidoDeAvisos& buzon, AzarConSemilla& azar, double segundosTranscurridos)
+{
+    if (estaActivo && cerebro) cerebro->actualizarCerebroEnCuadro(*this, scooby, mapa, buzon, azar, segundosTranscurridos);
+}
+
+void PersonajeNoJugable::activarEstadoDePanico()
+{
+    if (cerebro) cerebro->activarEstadoDePanico();
 }
