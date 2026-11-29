@@ -1,0 +1,90 @@
+name: Compilar y empaquetar Windows x64
+on:
+  push:
+    branches:
+      - entrega-windows
+      - candidato-entrega
+      - guia-jugador
+      - principal
+  pull_request:
+    branches: [principal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  empaquetar:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt 6 para MSVC
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Configurar Release con graficos obligatorios
+        run: cmake -S Codigo/ScoobyDooCARTAGENA -B build -G "Visual Studio 17 2022" -A x64 -DEXIGIR_RECURSOS_GRAFICOS=ON -DPRUEBAS_DE_INTERFAZ=ON
+      - name: Compilar ejecutable y pruebas
+        run: cmake --build build --config Release --parallel 2
+      - name: Probar interfaz con recursos reales
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Reunir dependencias mediante windeployqt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $destino = Join-Path $PWD 'paquete/ScoobyCartagena'
+          New-Item -ItemType Directory -Force -Path $destino | Out-Null
+          Copy-Item build/Release/ScoobyCartagena.exe $destino
+          $exe = Join-Path $destino 'ScoobyCartagena.exe'
+          & windeployqt --release --compiler-runtime --no-translations --dir $destino $exe
+          if ($LASTEXITCODE -ne 0) { throw 'windeployqt fallo' }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $visualStudio = & $vswhere -latest -property installationPath
+          $redist = Join-Path $visualStudio 'VC/Redist/MSVC'
+          $crt = Get-ChildItem $redist -Directory |
+            Where-Object { $_.Name -match '^\d+\.\d+(\.\d+){0,2}$' } |
+            Sort-Object { [version]$_.Name } -Descending |
+            ForEach-Object { Join-Path $_.FullName 'x64/Microsoft.VC143.CRT' } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$crt) {
+            $alternativa = Join-Path $redist 'v143/x64/Microsoft.VC143.CRT'
+            if (Test-Path $alternativa) { $crt = $alternativa }
+          }
+          if (!$crt) { throw 'No se encontro el runtime redistribuible de Visual C++ x64' }
+          Copy-Item (Join-Path $crt '*.dll') $destino -Force
+          Copy-Item Codigo/ScoobyDooCARTAGENA/ejecutable/LEEME.txt $destino
+          foreach ($archivo in @('Qt6Core.dll','Qt6Gui.dll','Qt6Widgets.dll','Qt6Multimedia.dll','platforms/qwindows.dll','vcruntime140.dll','msvcp140.dll')) {
+            if (!(Test-Path (Join-Path $destino $archivo))) { throw "Falta dependencia: $archivo" }
+          }
+          if (!(Test-Path (Join-Path $destino 'multimedia'))) { throw 'Faltan complementos de multimedia' }
+      - name: Verificar arranque del paquete sin rutas de Qt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = "$env:SystemRoot/System32;$env:SystemRoot"
+          foreach ($variable in @('QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORM','QTDIR','Qt6_DIR')) {
+            Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
+          }
+          $carpeta = (Resolve-Path 'paquete/ScoobyCartagena').Path
+          $proceso = Start-Process -FilePath (Join-Path $carpeta 'ScoobyCartagena.exe') -WorkingDirectory $carpeta -PassThru
+          try {
+            Start-Sleep -Seconds 5
+            $proceso.Refresh()
+            if ($proceso.HasExited) { throw "El juego se cerro con codigo $($proceso.ExitCode)" }
+            Write-Host 'Arranque del paquete durante cinco segundos comprobado.'
+          } finally {
+            if (!$proceso.HasExited) { Stop-Process -Id $proceso.Id -Force }
+          }
+      - name: Publicar carpeta portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScoobyCartagena-Windows-x64
+          path: paquete/ScoobyCartagena/
+          if-no-files-found: error
+          retention-days: 30
