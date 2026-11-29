@@ -1,0 +1,50 @@
+{
+  "archivo": "daphne_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "caminar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    }
+  ],
+  "nota": "Extraído de sprite phane.png. Las filas diagonales superiores originales muestran el rostro; las orientaciones traseras utilizan tres poses de espalda y sus reflejos horizontales, por lo que son aproximadas y no diagonales exactas. Reposo solo hacia abajo-derecha. Escala común en todos los cuadros.",
+  "revision": "Revisado sobre fondo arena, gris y azul nocturno. Se conserva el recorte original; no se aplican erosiones al contorno. Orientaciones traseras aproximadas y reposo en una sola direccion. Pendiente prueba en Qt."
+}

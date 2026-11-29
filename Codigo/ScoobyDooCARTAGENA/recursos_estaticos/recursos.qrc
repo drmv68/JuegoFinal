@@ -9,5 +9,15 @@
         <file>mapas/nivel1_patio/detalles.txt</file>
         <file>mapas/nivel2_ampliado/terreno.txt</file>
         <file>mapas/nivel2_ampliado/detalles.txt</file>
+        <file>sonidos/efectos/alerta_guardia.wav</file>
+        <file>sonidos/efectos/paso_hojas.wav</file>
+        <file>sonidos/efectos/engranajes_trampa.wav</file>
+        <file>sonidos/efectos/redoble_acusacion.wav</file>
+        <file>sonidos/efectos/explosion_canon.wav</file>
+        <file>sonidos/efectos/recoger_objeto.wav</file>
+        <file>sonidos/efectos/pulso_sensor.wav</file>
+        <file>sonidos/musica/menu.wav</file>
+        <file>sonidos/musica/exploracion.wav</file>
+        <file>sonidos/musica/persecucion.wav</file>
     </qresource>
 </RCC>

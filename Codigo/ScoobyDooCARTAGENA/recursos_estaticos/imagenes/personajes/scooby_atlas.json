@@ -1,0 +1,49 @@
+{
+  "archivo": "scooby_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "caminar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    }
+  ],
+  "nota": "Cuadros extraídos de Sprites Scooby.jpg. Reposo sentado solamente hacia abajo-derecha. La velocidad de sprint reutiliza la secuencia de caminata."
+}

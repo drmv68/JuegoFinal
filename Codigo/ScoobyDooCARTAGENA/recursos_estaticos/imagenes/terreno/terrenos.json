@@ -1,0 +1,92 @@
+{
+  "proyeccion": {
+    "ancho_casilla": 64,
+    "alto_casilla": 32
+  },
+  "recursos": {
+    "suelo": {
+      "archivo": "suelo.png",
+      "ancho": 64,
+      "alto": 32,
+      "anclaje": [
+        32,
+        16
+      ],
+      "tipo": "superficie",
+      "huella_logica": [
+        64,
+        32
+      ]
+    },
+    "adoquin": {
+      "archivo": "adoquin.png",
+      "ancho": 64,
+      "alto": 32,
+      "anclaje": [
+        32,
+        16
+      ],
+      "tipo": "superficie",
+      "huella_logica": [
+        64,
+        32
+      ]
+    },
+    "agua": {
+      "archivo": "agua.png",
+      "ancho": 64,
+      "alto": 32,
+      "anclaje": [
+        32,
+        16
+      ],
+      "tipo": "superficie",
+      "huella_logica": [
+        64,
+        32
+      ]
+    },
+    "pared": {
+      "archivo": "pared.png",
+      "ancho": 64,
+      "alto": 80,
+      "anclaje": [
+        32,
+        72
+      ],
+      "tipo": "elemento_elevado",
+      "huella_logica": [
+        64,
+        32
+      ]
+    },
+    "muralla": {
+      "archivo": "muralla.png",
+      "ancho": 64,
+      "alto": 80,
+      "anclaje": [
+        32,
+        72
+      ],
+      "tipo": "elemento_elevado",
+      "huella_logica": [
+        64,
+        32
+      ]
+    },
+    "arbusto": {
+      "archivo": "arbusto.png",
+      "ancho": 64,
+      "alto": 80,
+      "anclaje": [
+        32,
+        72
+      ],
+      "tipo": "elemento_elevado",
+      "huella_logica": [
+        64,
+        32
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "archivo": "velma_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "caminar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    }
+  ],
+  "nota": "Extraído de sprite velma.jpg. Las filas rotuladas como diagonales superiores muestran el rostro y no se usaron. Las secuencias traseras proceden de la fila de espaldas; dos cuadros de arriba-derecha son reflejos horizontales. La vista trasera es aproximada, no una diagonal exacta. Reposo sentado solo hacia abajo-derecha."
+}

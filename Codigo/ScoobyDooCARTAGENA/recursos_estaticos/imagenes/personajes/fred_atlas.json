@@ -1,0 +1,49 @@
+{
+  "archivo": "fred_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "caminar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    }
+  ],
+  "nota": "Extraido de sprite fred.png. Las diagonales superiores rotuladas muestran el rostro; se usaron tres poses de espalda y sus reflejos horizontales para la orientacion superior izquierda. Ambas orientaciones traseras son aproximadas. Reposo con bolsa solo hacia abajo-derecha. Escala uniforme entre cuadros de caminata; el reposo se ajustó como grupo porque la hoja original lo muestra más grande. Revision del borde: limpieza de la mascara alfa y descontaminacion de colores grises residuales, sin modificar distribucion ni anclaje."
+}
