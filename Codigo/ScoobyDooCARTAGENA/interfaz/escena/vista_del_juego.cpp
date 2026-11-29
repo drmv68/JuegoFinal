@@ -353,6 +353,7 @@ void VistaDelJuego::paintEvent(QPaintEvent*)
     const auto& scooby=*controladorObservado->obtenerScooby();
     capaDeLuz.dibujar(pintor,size(),proyeccion.proyectar(scooby.obtenerPosicionX(),scooby.obtenerPosicionY()),
         controladorObservado->obtenerReloj().obtenerFactorDeOscuridad(),controladorObservado->obtenerNieblaActiva());
+    pintarObjetivoDeGuia(pintor);
     const double oscuridad=efectos.obtenerOscurecimiento();
     if (oscuridad>0.0) pintor.fillRect(rect(),QColor(0,0,0,qRound(oscuridad*opacidadMaxima)));
 }
@@ -399,4 +400,76 @@ void VistaDelJuego::prepararDecoracionesDelNivel(const Mapa& mapa)
         if (textura!=texturasDeArquitectura.cend() && !textura->imagen.isNull())
             decoracionesDelNivel.push_back({casilla,&*textura,escala});
     }
+}
+
+void VistaDelJuego::establecerObjetivoDeGuia(const ObjetivoDeGuia& objetivo)
+{
+    objetivoDeGuia=objetivo;
+    update();
+}
+
+void VistaDelJuego::pintarObjetivoDeGuia(QPainter& pintor)
+{
+    if (objetivoDeGuia.tipo==TipoObjetivoDeGuia::Ninguno || !controladorObservado) return;
+    QPointF destino;
+    QString rotulo=objetivoDeGuia.rotulo;
+    bool encontrado=false;
+    double altura=alturaDeRotuloSuelo;
+    bool listo=false;
+    if (objetivoDeGuia.tipo==TipoObjetivoDeGuia::Personaje) {
+        for (const auto& personaje : controladorObservado->obtenerPersonajes()) {
+            if (!personaje->obtenerEsVisible() || personaje->obtenerClaveDeDialogo()!=objetivoDeGuia.clave) continue;
+            destino=proyeccion.proyectar(personaje->obtenerPosicionX(),personaje->obtenerPosicionY());
+            altura=alturaDeRotuloPersonaje;
+            encontrado=true;
+            break;
+        }
+    } else if (objetivoDeGuia.tipo==TipoObjetivoDeGuia::Lampara) {
+        for (const auto& objeto : controladorObservado->obtenerObjetos()) {
+            if (!objeto->obtenerEstaActivo() || objeto->obtenerCategoria()!=CategoriaDeObjeto::LamparaOscilante) continue;
+            destino=proyeccion.proyectar(objeto->obtenerAnclajeX(),objeto->obtenerAnclajeY());
+            altura=alturaDeRotuloLampara;
+            const auto* scooby=controladorObservado->obtenerScooby();
+            const double dx=scooby->obtenerPosicionX()-objeto->obtenerAnclajeX();
+            const double dy=scooby->obtenerPosicionY()-objeto->obtenerAnclajeY();
+            const double radio=MisionBase::radioDeInteraccionEnCasillas;
+            if (dx*dx+dy*dy<=radio*radio) {
+                listo=objeto->estaLamparaEnAnguloMaximo();
+                rotulo=listo?QStringLiteral("E · ¡AHORA!"):QStringLiteral("Espera el extremo");
+            }
+            encontrado=true;
+            break;
+        }
+    } else if (controladorObservado->obtenerMapa()->esCasillaValida(objetivoDeGuia.casilla.columna,objetivoDeGuia.casilla.fila)) {
+        destino=proyeccion.proyectar(objetivoDeGuia.casilla.columna+mitad,objetivoDeGuia.casilla.fila+mitad);
+        encontrado=true;
+    }
+    if (!encontrado || width()<anchoDeRotuloDeGuia+2*margenDeGuia || height()<altoDeRotuloDeGuia+2*margenDeGuia) return;
+    const QPointF posicion=destino-QPointF(0,altura);
+    const double x=std::clamp(posicion.x()-anchoDeRotuloDeGuia*mitad,margenDeGuia,width()-anchoDeRotuloDeGuia-margenDeGuia);
+    const double y=std::clamp(posicion.y()-altoDeRotuloDeGuia,margenDeGuia,height()-altoDeRotuloDeGuia-margenDeGuia);
+    const QRectF caja(x,y,anchoDeRotuloDeGuia,altoDeRotuloDeGuia);
+    const QColor acento=listo?QColor(125,225,128):QColor(244,201,103);
+    pintor.save();
+    pintor.setOpacity(1.0);
+    pintor.setPen(QPen(acento,1.5));
+    pintor.setBrush(QColor(27,39,45,240));
+    pintor.drawRoundedRect(caja,5,5);
+    pintor.setPen(acento);
+    pintor.drawText(caja,Qt::AlignCenter,rotulo);
+    const QPointF centro=caja.center();
+    const QPointF diferencia=destino-centro;
+    const double longitud=std::hypot(diferencia.x(),diferencia.y());
+    if (longitud>longitudDePunta) {
+        const QPointF direccion=diferencia/longitud;
+        const QPointF perpendicular(-direccion.y(),direccion.x());
+        const double distanciaX=std::abs(direccion.x())>0.0001?anchoDeRotuloDeGuia*mitad/std::abs(direccion.x()):1e6;
+        const double distanciaY=std::abs(direccion.y())>0.0001?altoDeRotuloDeGuia*mitad/std::abs(direccion.y()):1e6;
+        const QPointF base=centro+direccion*std::min(distanciaX,distanciaY);
+        const QPointF vertices[3]={base+direccion*longitudDePunta,base+perpendicular*longitudDePunta*mitad,base-perpendicular*longitudDePunta*mitad};
+        pintor.setPen(Qt::NoPen);
+        pintor.setBrush(acento);
+        pintor.drawPolygon(vertices,3);
+    }
+    pintor.restore();
 }

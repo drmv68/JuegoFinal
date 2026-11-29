@@ -17,6 +17,7 @@ signals:
     void alSolicitarCambioDeNombre(const QString& nombre);
     void alPulsarBotonJugar();
     void alSolicitarGaleria();
+    void alSolicitarAyuda();
     void alSolicitarSalida();
 protected:
     void paintEvent(QPaintEvent* evento) override;

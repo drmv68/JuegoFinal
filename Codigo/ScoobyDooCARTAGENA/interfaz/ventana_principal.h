@@ -52,6 +52,9 @@ private:
     CuadroDeDialogo* dialogo;
     GestorDeSonido* sonido;
     QLabel* estadoVisible;
+    QLabel* tituloDeGuia;
+    QLabel* instruccionDeGuia;
+    QLabel* progresoDeGuia;
     QPushButton* botonPausa;
     EstadoDeTeclado teclado;
     bool cerrando=false;
@@ -60,6 +63,8 @@ private:
     void actualizarGaleria();
     void cargarNivelVisual(int numero);
     void actualizarPanel();
+    void actualizarGuia();
+    void mostrarAyuda();
     void abrirLibreta();
     void alternarPausa();
     void limpiarTeclas();

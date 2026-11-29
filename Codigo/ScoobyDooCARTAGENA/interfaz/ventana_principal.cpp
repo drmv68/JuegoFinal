@@ -3,6 +3,7 @@
 #include "investigacion/misiones/mision_hablar.h"
 #include "escena/vista_del_juego.h"
 #include "paneles/panel_de_datos.h"
+#include "paneles/guia_del_jugador.h"
 #include "paneles/libreta_del_investigador.h"
 #include "paneles/cuadro_de_dialogo.h"
 #include "menus/menu_principal.h"
@@ -14,6 +15,7 @@
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QStackedWidget>
@@ -43,7 +45,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
       pantallaDePartida(new QWidget(pantallas)),vista(new VistaDelJuego(pantallaDePartida)),
       panel(new PanelDeDatos(pantallaDePartida)),libreta(new LibretaDelInvestigador(this)),
       dialogo(new CuadroDeDialogo(this)),sonido(new GestorDeSonido(this)),
-      estadoVisible(new QLabel(pantallaDePartida)),botonPausa(new QPushButton(QStringLiteral("Pausa"),pantallaDePartida))
+      estadoVisible(new QLabel(pantallaDePartida)),tituloDeGuia(new QLabel(pantallaDePartida)),
+      instruccionDeGuia(new QLabel(pantallaDePartida)),progresoDeGuia(new QLabel(pantallaDePartida)),botonPausa(new QPushButton(QStringLiteral("Pausa"),pantallaDePartida))
 {
     setWindowTitle(QStringLiteral("Scooby-Doo en Cartagena"));
     setFixedSize(anchoDeVentana,altoDeVentana);
@@ -57,19 +60,40 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     pantallas->addWidget(pantallaDePartida);
     auto* distribucion=new QVBoxLayout(pantallaDePartida);
     distribucion->setContentsMargins(0,0,0,0);
+    distribucion->setSpacing(0);
     distribucion->addWidget(panel);
+    auto* guia=new QFrame(pantallaDePartida);
+    guia->setObjectName(QStringLiteral("panelGuia"));
+    guia->setStyleSheet(QStringLiteral("QFrame#panelGuia { background: #23343b; border-bottom: 2px solid #c7a56a; } QLabel { color: #f6edd9; background: transparent; }"));
+    auto* distribucionGuia=new QVBoxLayout(guia);
+    distribucionGuia->setContentsMargins(14,6,14,7);
+    distribucionGuia->setSpacing(2);
+    tituloDeGuia->setObjectName(QStringLiteral("tituloGuia"));
+    instruccionDeGuia->setObjectName(QStringLiteral("instruccionGuia"));
+    progresoDeGuia->setObjectName(QStringLiteral("progresoGuia"));
+    tituloDeGuia->setStyleSheet(QStringLiteral("font-weight: bold; color: #f3cc80; font-size: 16px;"));
+    instruccionDeGuia->setStyleSheet(QStringLiteral("font-size: 14px;"));
+    progresoDeGuia->setStyleSheet(QStringLiteral("font-size: 12px; color: #d7c8a9;"));
+    for (auto* etiqueta : {tituloDeGuia,instruccionDeGuia,progresoDeGuia}) {
+        etiqueta->setTextFormat(Qt::PlainText);
+        etiqueta->setWordWrap(true);
+        distribucionGuia->addWidget(etiqueta);
+    }
+    distribucion->addWidget(guia);
     distribucion->addWidget(vista,1);
     auto* controles=new QHBoxLayout;
     auto* botonLibreta=new QPushButton(QStringLiteral("Libreta [Tab]"),pantallaDePartida);
     auto* botonMenu=new QPushButton(QStringLiteral("Menú"),pantallaDePartida);
+    auto* botonAyuda=new QPushButton(QStringLiteral("Ayuda [F1]"),pantallaDePartida);
     auto* volumen=new QSlider(Qt::Horizontal,pantallaDePartida);
     volumen->setRange(0,porcentajeMaximo);
     volumen->setValue(static_cast<int>(controlador->obtenerPerfil().volumenGuardado*porcentajeMaximo));
     volumen->setMaximumWidth(100);
-    for (auto* boton : {botonPausa,botonLibreta,botonMenu}) boton->setFocusPolicy(Qt::NoFocus);
+    for (auto* boton : {botonPausa,botonLibreta,botonMenu,botonAyuda}) boton->setFocusPolicy(Qt::NoFocus);
     volumen->setFocusPolicy(Qt::NoFocus);
     estadoVisible->setTextFormat(Qt::PlainText);
     controles->addWidget(estadoVisible,1);
+    controles->addWidget(botonAyuda);
     controles->addWidget(botonLibreta);
     controles->addWidget(botonPausa);
     controles->addWidget(new QLabel(QStringLiteral("Volumen"),pantallaDePartida));
@@ -78,6 +102,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     distribucion->addLayout(controles);
     vista->establecerControlador(controlador);
     sonido->establecerVolumenGeneral(controlador->obtenerPerfil().volumenGuardado);
+    connect(botonAyuda,&QPushButton::clicked,this,&VentanaPrincipal::mostrarAyuda);
     connect(botonLibreta,&QPushButton::clicked,this,&VentanaPrincipal::abrirLibreta);
     connect(botonPausa,&QPushButton::clicked,this,&VentanaPrincipal::alternarPausa);
     connect(botonMenu,&QPushButton::clicked,this,[this]{
@@ -125,6 +150,7 @@ void VentanaPrincipal::configurarConexionesEntreLogicaEInterfaz()
     });
     connect(menu,&MenuPrincipal::alSolicitarGaleria,this,[this]{actualizarGaleria();pantallas->setCurrentWidget(galeria);});
     connect(menu,&MenuPrincipal::alSolicitarSalida,this,&QWidget::close);
+    connect(menu,&MenuPrincipal::alSolicitarAyuda,this,&VentanaPrincipal::mostrarAyuda);
     connect(selector,&SelectorDeNivelYDificultad::alSolicitarInicioDePartida,this,[this](int nivel,int dificultad,unsigned int semilla){
         if (dificultad>=0 && dificultad<cantidadDeDificultades)
             controlador->iniciarPartida(nivel,static_cast<NivelDeDificultad>(dificultad),semilla);
@@ -141,6 +167,7 @@ void VentanaPrincipal::configurarConexionesEntreLogicaEInterfaz()
     connect(controlador,&ControladorDelJuego::alCargarNivel,this,&VentanaPrincipal::cargarNivelVisual);
     connect(controlador,&ControladorDelJuego::alActualizarRecursos,this,&VentanaPrincipal::actualizarPanel);
     connect(controlador,&ControladorDelJuego::alAnotarEnLibreta,libreta,&LibretaDelInvestigador::agregarAnotacionDePista);
+    connect(controlador,&ControladorDelJuego::alAnotarEnLibreta,this,[this](const QString&,bool){actualizarGuia();});
     connect(controlador,&ControladorDelJuego::alTacharSospechoso,libreta,&LibretaDelInvestigador::marcarSospechosoComoDescartado);
     connect(controlador,&ControladorDelJuego::alOcurrirEventoVisual,this,&VentanaPrincipal::alRecibirEventoVisualDesdeLogica);
     connect(controlador,&ControladorDelJuego::alCambiarMomentoDelDia,this,[this](bool){vista->activarTransicion();});
@@ -218,6 +245,7 @@ void VentanaPrincipal::cargarNivelVisual(int numero)
     vista->cargarNivelVisual(numero);
     vista->activarTransicion();
     actualizarPanel();
+    actualizarGuia();
     if (!vista->tieneRecursosGraficos()) estadoVisible->setText(QStringLiteral("Recursos visuales pendientes · WASD / Espacio / E"));
 }
 
@@ -230,6 +258,7 @@ void VentanaPrincipal::actualizarPanel()
         static_cast<int>(recursos.obtenerProvisionesActuales()),static_cast<int>(recursos.obtenerProvisionesMaximas()),
         recursos.obtenerGemasDisponibles(),static_cast<int>(scooby->obtenerAlientoActual()*porcentajeMaximo/Scooby::alientoMaximoEnSegundos),
         recursos.obtenerOportunidadesDeAcusacionRestantes(),controlador->obtenerSemilla(),controlador->obtenerReloj().esDeNoche()});
+    actualizarGuia();
 }
 
 void VentanaPrincipal::cambiarPantallaActiva(EtapaDelJuego etapa)
@@ -240,7 +269,8 @@ void VentanaPrincipal::cambiarPantallaActiva(EtapaDelJuego etapa)
     if (jugable || etapa==EtapaDelJuego::Pausa) {
         pantallas->setCurrentWidget(pantallaDePartida);
         estadoVisible->setText(etapa==EtapaDelJuego::Pausa?QStringLiteral("Partida pausada"):
-            etapa==EtapaDelJuego::ClimaxTrampaArmada?QStringLiteral("¡Atrae al fantasma a la trampa!"):QStringLiteral("WASD · Espacio · E"));
+            QStringLiteral("WASD · Espacio · E"));
+        actualizarGuia();
         botonPausa->setText(etapa==EtapaDelJuego::Pausa?QStringLiteral("Reanudar"):QStringLiteral("Pausa"));
         if (jugable) {
             sonido->cambiarMusica(etapa==EtapaDelJuego::ClimaxTrampaArmada?QStringLiteral("persecucion"):QStringLiteral("exploracion"));
@@ -305,6 +335,7 @@ void VentanaPrincipal::alRecibirEventoVisualDesdeLogica(TipoDeEventoVisual event
     case TipoDeEventoVisual::AcusacionFallida: sonido->reproducirEfectoPuntual(QStringLiteral("redoble_acusacion"));break;
     default: break;
     }
+    actualizarGuia();
 }
 
 void VentanaPrincipal::mostrarResultado(bool victoria,const QString& motivo)
@@ -356,6 +387,7 @@ bool VentanaPrincipal::event(QEvent* evento)
 
 void VentanaPrincipal::keyPressEvent(QKeyEvent* evento)
 {
+    if (evento->key()==Qt::Key_F1 && !evento->isAutoRepeat()) {evento->accept();mostrarAyuda();return;}
     if (!esPantallaDePartida()) {QMainWindow::keyPressEvent(evento);return;}
     evento->accept();
     if (evento->isAutoRepeat()) return;
@@ -378,4 +410,24 @@ void VentanaPrincipal::closeEvent(QCloseEvent* evento)
     try {controlador->guardarPerfilAlSalir();}
     catch (const std::exception& error) {QMessageBox::warning(this,QStringLiteral("Guardado"),QString::fromUtf8(error.what()));}
     QMainWindow::closeEvent(evento);
+}
+
+void VentanaPrincipal::actualizarGuia()
+{
+    const auto estado=GuiaDelJugador::consultarEstado(*controlador);
+    if (tituloDeGuia->text()!=estado.titulo) tituloDeGuia->setText(estado.titulo);
+    if (instruccionDeGuia->text()!=estado.instruccion) instruccionDeGuia->setText(estado.instruccion);
+    if (progresoDeGuia->text()!=estado.progreso) progresoDeGuia->setText(estado.progreso);
+    vista->establecerObjetivoDeGuia(estado.objetivo);
+}
+
+void VentanaPrincipal::mostrarAyuda()
+{
+    if (controlador->hayConversacionAbierta() || libreta->isVisible()) return;
+    const bool estabaJugando=etapaEsJugable();
+    if (estabaJugando) controlador->pausarPartida();
+    QMessageBox ayuda(QMessageBox::Information,QStringLiteral("Cómo jugar · Guía del detective"),GuiaDelJugador::textoDeAyuda(),QMessageBox::Ok,this);
+    ayuda.setTextFormat(Qt::PlainText);
+    ayuda.exec();
+    if (estabaJugando) controlador->reanudarPartida();
 }

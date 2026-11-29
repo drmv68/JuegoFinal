@@ -19,3 +19,6 @@ El importador verifica SHA-256, manifiesto, dimensiones, anclajes y cantidad de 
 ## Importacion desde GitHub sin instalar Python
 
 En la rama integracion-final, subir el archivo Recursos_graficos_integracion_final.zip sin descomprimirlo y con ese nombre en la raiz del repositorio. El workflow Importar graficos aprobados valida la huella y los recursos, compila en Release con graficos obligatorios, ejecuta las pruebas de interfaz y, solo si todo sale bien, registra las imagenes y el QRC en la misma rama y retira el ZIP del arbol de trabajo. No modifica principal. Si falla, conserva el ZIP para diagnosticar el fallo. No requiere claves personales.
+
+## Guia del jugador
+Panel de objetivo, instruccion y progreso visible durante el juego. Los indicadores señalan interlocutores conocidos, la lampara, el almacen y la trampa deducida. No revelan al culpable, las respuestas correctas ni las posiciones exactas de las evidencias ocultas. El lector de ayuda F1 pausa y reanuda la partida. La guia consulta estados existentes; no cambia reglas, fisicas ni azar. La ventana actualiza texto ante eventos y cambios de recursos, sin temporizador adicional.

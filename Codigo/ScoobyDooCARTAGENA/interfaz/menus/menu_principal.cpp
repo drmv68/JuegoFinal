@@ -31,8 +31,9 @@ MenuPrincipal::MenuPrincipal(QWidget* padre)
     auto* jugar = new QPushButton(QStringLiteral("Jugar"), this);
     auto* galeria = new QPushButton(QStringLiteral("Galería de villanos"), this);
     auto* salir = new QPushButton(QStringLiteral("Salir"), this);
+    auto* ayuda = new QPushButton(QStringLiteral("Cómo jugar"), this);
     for (auto* control : {static_cast<QWidget*>(campoNombreDelUsuario),static_cast<QWidget*>(jugar),
-                           static_cast<QWidget*>(galeria),static_cast<QWidget*>(salir)})
+                           static_cast<QWidget*>(galeria),static_cast<QWidget*>(ayuda),static_cast<QWidget*>(salir)})
         control->setFixedWidth(anchoDeControles);
     distribucion->addStretch();
     distribucion->addWidget(titulo);
@@ -41,6 +42,7 @@ MenuPrincipal::MenuPrincipal(QWidget* padre)
     distribucion->addWidget(etiquetaRangoDelDetective);
     distribucion->addWidget(jugar,0,Qt::AlignHCenter);
     distribucion->addWidget(galeria,0,Qt::AlignHCenter);
+    distribucion->addWidget(ayuda,0,Qt::AlignHCenter);
     distribucion->addWidget(salir,0,Qt::AlignHCenter);
     distribucion->addStretch();
     connect(campoNombreDelUsuario, &QLineEdit::editingFinished, this, [this] {
@@ -49,6 +51,7 @@ MenuPrincipal::MenuPrincipal(QWidget* padre)
     });
     connect(jugar, &QPushButton::clicked, this, &MenuPrincipal::alPulsarBotonJugar);
     connect(galeria, &QPushButton::clicked, this, &MenuPrincipal::alSolicitarGaleria);
+    connect(ayuda, &QPushButton::clicked, this, &MenuPrincipal::alSolicitarAyuda);
     connect(salir, &QPushButton::clicked, this, &MenuPrincipal::alSolicitarSalida);
 }
 
