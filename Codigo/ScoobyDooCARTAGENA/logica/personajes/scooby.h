@@ -41,6 +41,7 @@ public:
     void revelarPorVigilanciaCercana();
     double obtenerOpacidadVisual() const;
     bool estaVisibleParaLosEnemigos() const;
+    bool obtenerEstaOcultoEnArbusto() const { return estaOcultoEnArbusto && segundosDeEsconditeDeDaphneRestantes <= 0.0; }
     double obtenerAlientoActual() const { return alientoActual; }
     bool obtenerEstaEnSprint() const { return estaEnSprint; }
     bool obtenerEstaCaminando() const { return estaCaminando; }
