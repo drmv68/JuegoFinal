@@ -1,0 +1,49 @@
+{
+  "archivo": "fantasma_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "flotar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "flotar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "flotar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "flotar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    }
+  ],
+  "nota": "La hoja original contiene las cuatro diagonales y reposo hacia abajo-derecha. Se conservan el halo y la transparencia. El borde inferior del cuerpo se alinea aproximadamente a y=82; el anclaje de suelo se fija a y=88. La flotación adicional y la furia se aplican visualmente en Qt, no alteran la posición lógica."
+}

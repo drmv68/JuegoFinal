@@ -1,119 +1,383 @@
 #include "ventana_principal.h"
+#include "juego/controlador_del_juego.h"
+#include "investigacion/misiones/mision_hablar.h"
 #include "escena/vista_del_juego.h"
-
+#include "paneles/panel_de_datos.h"
+#include "paneles/guia_del_jugador.h"
+#include "paneles/libreta_del_investigador.h"
+#include "paneles/cuadro_de_dialogo.h"
+#include "menus/menu_principal.h"
+#include "menus/selector_de_nivel_y_dificultad.h"
+#include "menus/galeria_de_villanos.h"
+#include "menus/pantalla_de_fin.h"
+#include "sonido/gestor_de_sonido.h"
 #include <QCloseEvent>
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+#include <QMessageBox>
+#include <QPixmap>
+#include <QIcon>
+#include <QFile>
+#include <QSlider>
+#include <QStringList>
+#include <algorithm>
+#include <cmath>
+#include <exception>
 
 namespace {
-constexpr int anchoInicialDeVentana = 960;
-constexpr int altoInicialDeVentana = 640;
-constexpr int anchoMinimoDeVentana = 640;
-constexpr int altoMinimoDeVentana = 480;
-constexpr int anchoDeMapaDePrueba = 12;
-constexpr int altoDeMapaDePrueba = 10;
-constexpr int margenDelContenedor = 24;
-constexpr int espaciadoDelContenedor = 12;
-constexpr double oscuridadDePrueba = 0.85;
+QString rutaDeRetrato(const QString& clave,bool amigo)
+{
+    return QStringLiteral(":/recursos_estaticos/imagenes/interfaz/retratos/")+
+        (amigo?QStringLiteral("amigos/retrato_"):QStringLiteral("sospechosos/"))+clave+QStringLiteral(".png");
+}
 }
 
 VentanaPrincipal::VentanaPrincipal(QWidget* padre)
-    : QMainWindow(padre), pantallas(new QStackedWidget(this))
+    : QMainWindow(padre),controlador(new ControladorDelJuego(this)),pantallas(new QStackedWidget(this)),
+      menu(new MenuPrincipal(pantallas)),selector(new SelectorDeNivelYDificultad(pantallas)),
+      galeria(new GaleriaDeVillanos(pantallas)),pantallaDeFin(new PantallaDeFin(pantallas)),
+      pantallaDePartida(new QWidget(pantallas)),vista(new VistaDelJuego(pantallaDePartida)),
+      panel(new PanelDeDatos(pantallaDePartida)),libreta(new LibretaDelInvestigador(this)),
+      dialogo(new CuadroDeDialogo(this)),sonido(new GestorDeSonido(this)),
+      estadoVisible(new QLabel(pantallaDePartida)),tituloDeGuia(new QLabel(pantallaDePartida)),
+      instruccionDeGuia(new QLabel(pantallaDePartida)),progresoDeGuia(new QLabel(pantallaDePartida)),botonPausa(new QPushButton(QStringLiteral("Pausa"),pantallaDePartida))
 {
     setWindowTitle(QStringLiteral("Scooby-Doo en Cartagena"));
-    resize(anchoInicialDeVentana, altoInicialDeVentana);
-    setMinimumSize(anchoMinimoDeVentana, altoMinimoDeVentana);
+    setFixedSize(anchoDeVentana,altoDeVentana);
+    setWindowIcon(QIcon(QStringLiteral(":/recursos_estaticos/imagenes/interfaz/aplicacion/icono_aplicacion.png")));
+    setFocusPolicy(Qt::StrongFocus);
     setCentralWidget(pantallas);
+    pantallas->addWidget(menu);
+    pantallas->addWidget(selector);
+    pantallas->addWidget(galeria);
+    pantallas->addWidget(pantallaDeFin);
+    pantallas->addWidget(pantallaDePartida);
+    auto* distribucion=new QVBoxLayout(pantallaDePartida);
+    distribucion->setContentsMargins(0,0,0,0);
+    distribucion->setSpacing(0);
+    distribucion->addWidget(panel);
+    auto* guia=new QFrame(pantallaDePartida);
+    guia->setObjectName(QStringLiteral("panelGuia"));
+    guia->setStyleSheet(QStringLiteral("QFrame#panelGuia { background: #23343b; border-bottom: 2px solid #c7a56a; } QLabel { color: #f6edd9; background: transparent; }"));
+    auto* distribucionGuia=new QVBoxLayout(guia);
+    distribucionGuia->setContentsMargins(14,6,14,7);
+    distribucionGuia->setSpacing(2);
+    tituloDeGuia->setObjectName(QStringLiteral("tituloGuia"));
+    instruccionDeGuia->setObjectName(QStringLiteral("instruccionGuia"));
+    progresoDeGuia->setObjectName(QStringLiteral("progresoGuia"));
+    tituloDeGuia->setStyleSheet(QStringLiteral("font-weight: bold; color: #f3cc80; font-size: 16px;"));
+    instruccionDeGuia->setStyleSheet(QStringLiteral("font-size: 14px;"));
+    progresoDeGuia->setStyleSheet(QStringLiteral("font-size: 12px; color: #d7c8a9;"));
+    for (auto* etiqueta : {tituloDeGuia,instruccionDeGuia,progresoDeGuia}) {
+        etiqueta->setTextFormat(Qt::PlainText);
+        etiqueta->setWordWrap(true);
+        distribucionGuia->addWidget(etiqueta);
+    }
+    distribucion->addWidget(guia);
+    distribucion->addWidget(vista,1);
+    auto* controles=new QHBoxLayout;
+    auto* botonLibreta=new QPushButton(QStringLiteral("Libreta [Tab]"),pantallaDePartida);
+    auto* botonMenu=new QPushButton(QStringLiteral("Menú"),pantallaDePartida);
+    auto* botonAyuda=new QPushButton(QStringLiteral("Ayuda [F1]"),pantallaDePartida);
+    auto* volumen=new QSlider(Qt::Horizontal,pantallaDePartida);
+    volumen->setRange(0,porcentajeMaximo);
+    volumen->setValue(static_cast<int>(controlador->obtenerPerfil().volumenGuardado*porcentajeMaximo));
+    volumen->setMaximumWidth(100);
+    for (auto* boton : {botonPausa,botonLibreta,botonMenu,botonAyuda}) boton->setFocusPolicy(Qt::NoFocus);
+    volumen->setFocusPolicy(Qt::NoFocus);
+    estadoVisible->setTextFormat(Qt::PlainText);
+    controles->addWidget(estadoVisible,1);
+    controles->addWidget(botonAyuda);
+    controles->addWidget(botonLibreta);
+    controles->addWidget(botonPausa);
+    controles->addWidget(new QLabel(QStringLiteral("Volumen"),pantallaDePartida));
+    controles->addWidget(volumen);
+    controles->addWidget(botonMenu);
+    distribucion->addLayout(controles);
+    vista->establecerControlador(controlador);
+    sonido->establecerVolumenGeneral(controlador->obtenerPerfil().volumenGuardado);
+    connect(botonAyuda,&QPushButton::clicked,this,&VentanaPrincipal::mostrarAyuda);
+    connect(botonLibreta,&QPushButton::clicked,this,&VentanaPrincipal::abrirLibreta);
+    connect(botonPausa,&QPushButton::clicked,this,&VentanaPrincipal::alternarPausa);
+    connect(botonMenu,&QPushButton::clicked,this,[this]{
+        const bool estabaJugando=etapaEsJugable();
+        if (estabaJugando) controlador->pausarPartida();
+        if (QMessageBox::question(this,QStringLiteral("Salir del caso"),QStringLiteral("¿Abandonar esta partida?"),
+            QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) controlador->regresarAlMenu();
+        else if (estabaJugando) controlador->reanudarPartida();
+    });
+    connect(volumen,&QSlider::valueChanged,this,[this](int valor){
+        const double normalizado=static_cast<double>(valor)/porcentajeMaximo;
+        sonido->establecerVolumenGeneral(normalizado);
+        controlador->establecerVolumenDelPerfil(normalizado);
+    });
+    for (int indice=0;indice<cantidadDeDificultades;++indice) {
+        const auto parametros=Dificultad::obtenerParametros(static_cast<NivelDeDificultad>(indice));
+        selector->establecerDescripcionDeDificultad(indice,
+            QStringLiteral("%1 minutos · %2 secuaces · %3 acusaciones · visión: %4 casillas")
+                .arg(parametros.segundosIniciales/60.0,0,'f',1).arg(parametros.cantidadDeSecuaces)
+                .arg(parametros.oportunidadesDeAcusacionIniciales).arg(parametros.rangoDeVisionDeSecuacesEnCasillas));
+    }
+    selector->habilitarInicioDePartida(true);
+    configurarConexionesEntreLogicaEInterfaz();
+    mostrarPerfil();
+    interfazInicializada=true;
+    cambiarPantallaActiva(EtapaDelJuego::MenuPrincipal);
+}
 
-    auto* pantallaInicial = new QWidget(pantallas);
-    auto* distribucion = new QVBoxLayout(pantallaInicial);
-    distribucion->setContentsMargins(margenDelContenedor, margenDelContenedor,
-                                    margenDelContenedor, margenDelContenedor);
-    distribucion->setSpacing(espaciadoDelContenedor);
-    auto* titulo = new QLabel(QStringLiteral("Scooby-Doo en Cartagena"), pantallaInicial);
-    titulo->setAlignment(Qt::AlignCenter);
-    auto* descripcion = new QLabel(QStringLiteral("Demostración técnica de escena • Mapa y personajes provisionales"),
-                                  pantallaInicial);
-    descripcion->setAlignment(Qt::AlignCenter);
-    auto* cuadricula = new VistaDelJuego(pantallaInicial);
-    QVector<CasillaVisual> casillas;
-    casillas.reserve(anchoDeMapaDePrueba * altoDeMapaDePrueba);
-    for (int fila = 0; fila < altoDeMapaDePrueba; ++fila) {
-        for (int columna = 0; columna < anchoDeMapaDePrueba; ++columna) {
-            const bool borde = fila == 0 || columna == 0 || fila == altoDeMapaDePrueba - 1
-                            || columna == anchoDeMapaDePrueba - 1;
-            const bool camino = fila == altoDeMapaDePrueba / 2 || columna == anchoDeMapaDePrueba / 2;
-            casillas.append(CasillaVisual{QColor(borde ? "#45685e" : camino ? "#b79b70" : "#758653"), borde, {}});
+VentanaPrincipal::~VentanaPrincipal()
+{
+    interfazInicializada=false;
+    vista->establecerActividad(false);
+    vista->establecerControlador(nullptr);
+}
+
+void VentanaPrincipal::configurarConexionesEntreLogicaEInterfaz()
+{
+    connect(menu,&MenuPrincipal::alSolicitarCambioDeNombre,this,[this](const QString& nombre){
+        try {controlador->establecerNombreDelDetective(nombre);controlador->guardarPerfilAlSalir();}
+        catch (const std::exception& error) {QMessageBox::warning(this,QStringLiteral("Perfil"),QString::fromUtf8(error.what()));}
+    });
+    connect(menu,&MenuPrincipal::alPulsarBotonJugar,this,[this]{
+        selector->actualizarEstadoDeDesbloqueoDelNivelDos(controlador->obtenerPerfil().nivelUnoTutorialSuperado);
+        pantallas->setCurrentWidget(selector);
+    });
+    connect(menu,&MenuPrincipal::alSolicitarGaleria,this,[this]{actualizarGaleria();pantallas->setCurrentWidget(galeria);});
+    connect(menu,&MenuPrincipal::alSolicitarSalida,this,&QWidget::close);
+    connect(menu,&MenuPrincipal::alSolicitarAyuda,this,&VentanaPrincipal::mostrarAyuda);
+    connect(selector,&SelectorDeNivelYDificultad::alSolicitarInicioDePartida,this,[this](int nivel,int dificultad,unsigned int semilla){
+        if (dificultad>=0 && dificultad<cantidadDeDificultades)
+            controlador->iniciarPartida(nivel,static_cast<NivelDeDificultad>(dificultad),semilla);
+    });
+    connect(selector,&SelectorDeNivelYDificultad::alSolicitarVolver,this,[this]{pantallas->setCurrentWidget(menu);});
+    connect(galeria,&GaleriaDeVillanos::alSolicitarVolver,this,[this]{pantallas->setCurrentWidget(menu);});
+    connect(pantallaDeFin,&PantallaDeFin::alSolicitarVolverAlMenu,controlador,&ControladorDelJuego::regresarAlMenu);
+    connect(pantallaDeFin,&PantallaDeFin::alSolicitarReintentar,this,[this]{
+        controlador->regresarAlMenu();
+        selector->actualizarEstadoDeDesbloqueoDelNivelDos(controlador->obtenerPerfil().nivelUnoTutorialSuperado);
+        pantallas->setCurrentWidget(selector);
+    });
+    connect(controlador,&ControladorDelJuego::alCambiarEtapa,this,&VentanaPrincipal::cambiarPantallaActiva);
+    connect(controlador,&ControladorDelJuego::alCargarNivel,this,&VentanaPrincipal::cargarNivelVisual);
+    connect(controlador,&ControladorDelJuego::alActualizarRecursos,this,&VentanaPrincipal::actualizarPanel);
+    connect(controlador,&ControladorDelJuego::alAnotarEnLibreta,libreta,&LibretaDelInvestigador::agregarAnotacionDePista);
+    connect(controlador,&ControladorDelJuego::alAnotarEnLibreta,this,[this](const QString&,bool){actualizarGuia();});
+    connect(controlador,&ControladorDelJuego::alTacharSospechoso,libreta,&LibretaDelInvestigador::marcarSospechosoComoDescartado);
+    connect(controlador,&ControladorDelJuego::alOcurrirEventoVisual,this,&VentanaPrincipal::alRecibirEventoVisualDesdeLogica);
+    connect(controlador,&ControladorDelJuego::alCambiarMomentoDelDia,this,[this](bool){vista->activarTransicion();});
+    connect(controlador,&ControladorDelJuego::alIniciarConversacion,this,[this](const QString& nombre,const QString& clave,const QString& texto){
+        dialogo->mostrarConversacionSimple(nombre,rutaDeRetrato(clave,true),texto);
+    });
+    connect(controlador,&ControladorDelJuego::alIniciarAcertijo,this,&VentanaPrincipal::mostrarAcertijo);
+    connect(controlador,&ControladorDelJuego::alDescartarOpcionDeAcertijo,dialogo,&CuadroDeDialogo::descartarOpcion);
+    connect(controlador,&ControladorDelJuego::alEmitirPulsoSensor,this,[this]{sonido->reproducirEfectoPuntual(QStringLiteral("pulso_sensor"));});
+    connect(controlador,&ControladorDelJuego::alTerminarPartida,this,&VentanaPrincipal::mostrarResultado);
+    connect(controlador,&ControladorDelJuego::alOcurrirErrorCritico,this,[this](const QString& mensaje){
+        QMessageBox::warning(this,QStringLiteral("Error del juego"),mensaje);
+    });
+    connect(dialogo,&CuadroDeDialogo::alResponderAcertijo,this,[this](int,int indice){controlador->responderAcertijo(indice);});
+    connect(dialogo,&CuadroDeDialogo::alSolicitarGastarGema,this,[this](int){controlador->gastarGemaEnAcertijo();});
+    connect(dialogo,&QDialog::finished,this,[this](int){if (!cerrando) controlador->cerrarConversacion();});
+    connect(libreta,&LibretaDelInvestigador::alSolicitarAcusacion,controlador,&ControladorDelJuego::acusarASospechoso);
+    connect(libreta,&QDialog::finished,this,[this](int){if (!cerrando) controlador->reanudarPartida();});
+}
+
+bool VentanaPrincipal::esPantallaDePartida() const
+{
+    return pantallas->currentWidget()==pantallaDePartida;
+}
+
+bool VentanaPrincipal::etapaEsJugable() const
+{
+    const auto etapa=controlador->obtenerEtapaActual();
+    return etapa==EtapaDelJuego::TutorialNivelUno || etapa==EtapaDelJuego::ExploracionNivelDos || etapa==EtapaDelJuego::ClimaxTrampaArmada;
+}
+
+void VentanaPrincipal::mostrarPerfil()
+{
+    const auto& perfil=controlador->obtenerPerfil();
+    menu->cargarDatosDelPerfil(perfil.nombreDelDetective,QStringLiteral("Casos resueltos: %1").arg(perfil.casosResueltosTotales));
+}
+
+void VentanaPrincipal::actualizarGaleria()
+{
+    const auto& perfil=controlador->obtenerPerfil();
+    const auto fichas=controlador->obtenerBancoDeIdentidades().value(QStringLiteral("identidades")).toArray();
+    QStringList fragmentos;
+    bool completo=fichas.size()==GaleriaDeVillanos::cantidadDeIdentidades;
+    for (int indice=0;indice<GaleriaDeVillanos::cantidadDeIdentidades;++indice) {
+        const auto ficha=fichas.at(indice).toObject();
+        const bool descubierta=perfil.villanosDesenmascarados[indice];
+        const QString fragmento=ficha.value(QStringLiteral("fragmentoDeCarta")).toString();
+        galeria->actualizarIdentidad(indice,descubierta,ficha.value(QStringLiteral("nombre")).toString(),
+            fragmento,QPixmap(rutaDeRetrato(ficha.value(QStringLiteral("retrato")).toString(),false)));
+        if (descubierta) fragmentos.append(fragmento);
+        else completo=false;
+    }
+    galeria->actualizarEstadoDelAsedio(completo,completo?fragmentos.join(QLatin1Char('\n')):QString());
+}
+
+void VentanaPrincipal::cargarNivelVisual(int numero)
+{
+    libreta->limpiarLibreta();
+    if (numero==2 && controlador->obtenerCaso()) {
+        const auto rasgos=controlador->obtenerBancoDeIdentidades().value(QStringLiteral("rasgos")).toArray();
+        QVector<FichaVisualDeSospechoso> fichas;
+        fichas.reserve(Caso::cantidadDeSospechosos);
+        const auto& sospechosos=controlador->obtenerCaso()->obtenerSospechosos();
+        for (int indice=0;indice<Caso::cantidadDeSospechosos;++indice) {
+            const auto& sospechoso=sospechosos[indice];
+            QStringList nombres;
+            for (int codigo : sospechoso.codigosDeRasgo)
+                for (const auto& rasgo : rasgos)
+                    if (rasgo.toObject().value(QStringLiteral("codigo")).toInt(-1)==codigo)
+                        nombres.append(rasgo.toObject().value(QStringLiteral("nombre")).toString());
+            fichas.append({indice,sospechoso.nombre,sospechoso.oficio,nombres.join(QStringLiteral(" · ")),false,false});
+        }
+        libreta->establecerSospechosos(fichas);
+    }
+    vista->cargarNivelVisual(numero);
+    vista->activarTransicion();
+    actualizarPanel();
+    actualizarGuia();
+    if (!vista->tieneRecursosGraficos()) estadoVisible->setText(QStringLiteral("Recursos visuales pendientes · WASD / Espacio / E"));
+}
+
+void VentanaPrincipal::actualizarPanel()
+{
+    const auto* scooby=controlador->obtenerScooby();
+    if (!scooby) return;
+    const auto& recursos=controlador->obtenerRecursos();
+    panel->actualizarDatosEnPantalla({static_cast<int>(std::ceil(controlador->obtenerReloj().obtenerSegundosRestantes())),
+        static_cast<int>(recursos.obtenerProvisionesActuales()),static_cast<int>(recursos.obtenerProvisionesMaximas()),
+        recursos.obtenerGemasDisponibles(),static_cast<int>(scooby->obtenerAlientoActual()*porcentajeMaximo/Scooby::alientoMaximoEnSegundos),
+        recursos.obtenerOportunidadesDeAcusacionRestantes(),controlador->obtenerSemilla(),controlador->obtenerReloj().esDeNoche()});
+    actualizarGuia();
+}
+
+void VentanaPrincipal::cambiarPantallaActiva(EtapaDelJuego etapa)
+{
+    limpiarTeclas();
+    const bool jugable=etapaEsJugable();
+    vista->establecerActividad(jugable);
+    if (jugable || etapa==EtapaDelJuego::Pausa) {
+        pantallas->setCurrentWidget(pantallaDePartida);
+        estadoVisible->setText(etapa==EtapaDelJuego::Pausa?QStringLiteral("Partida pausada"):
+            QStringLiteral("WASD · Espacio · E"));
+        actualizarGuia();
+        botonPausa->setText(etapa==EtapaDelJuego::Pausa?QStringLiteral("Reanudar"):QStringLiteral("Pausa"));
+        if (jugable) {
+            sonido->cambiarMusica(etapa==EtapaDelJuego::ClimaxTrampaArmada?QStringLiteral("persecucion"):QStringLiteral("exploracion"));
+            setFocus(Qt::OtherFocusReason);
+            setCursor(Qt::BlankCursor);
+        } else unsetCursor();
+    } else {
+        unsetCursor();
+        if (etapa==EtapaDelJuego::Victoria || etapa==EtapaDelJuego::Derrota) {
+            pantallas->setCurrentWidget(pantallaDeFin);
+            sonido->detenerMusica();
+        } else {
+            mostrarPerfil();
+            pantallas->setCurrentWidget(menu);
+            sonido->cambiarMusica(QStringLiteral("menu"));
         }
     }
-    cuadricula->establecerMapa(anchoDeMapaDePrueba, altoDeMapaDePrueba, casillas);
-    cuadricula->establecerCamara(QPointF(6, 5), false);
-    cuadricula->establecerPosicionDeScooby(QPointF(6.5, 5.5));
-    cuadricula->establecerElementos({
-        {QPointF(6.5, 5.5), 0.0, 1.0, QColor("#c9894e"), {}, 12.0, true},
-        {QPointF(4.5, 5.5), 0.0, 1.0, QColor("#c4b4e2"), {}, 10.0, true},
-        {QPointF(7.5, 3.5), 0.0, 1.0, QColor("#d0c272"), {}, 11.0, true}
-    });
-    cuadricula->establecerAvisos({{QPointF(8.5, 6.5), QColor(200, 65, 55, 90), 1.0}});
-    auto* botonNoche = new QPushButton(QStringLiteral("Noche"), pantallaInicial);
-    botonNoche->setCheckable(true);
-    connect(botonNoche, &QPushButton::toggled, cuadricula, [cuadricula](bool noche) {
-        cuadricula->establecerAtmosfera(noche ? oscuridadDePrueba : 0.0, false);
-        cuadricula->activarTransicion();
-    });
-    auto* botonTemblor = new QPushButton(QStringLiteral("Temblor"), pantallaInicial);
-    connect(botonTemblor, &QPushButton::clicked, cuadricula, &VistaDelJuego::activarTemblor);
-    auto* controles = new QHBoxLayout;
-    controles->addWidget(botonNoche);
-    controles->addWidget(botonTemblor);
-    auto* botonSalir = new QPushButton(QStringLiteral("Salir"), pantallaInicial);
-    distribucion->addWidget(titulo);
-    distribucion->addWidget(descripcion);
-    distribucion->addWidget(cuadricula, 1);
-    distribucion->addLayout(controles);
-    distribucion->addWidget(botonSalir);
-    connect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
-    agregarPantalla(pantallaInicial);
 }
 
-int VentanaPrincipal::agregarPantalla(QWidget* pantalla)
+void VentanaPrincipal::abrirLibreta()
 {
-    return pantalla ? pantallas->addWidget(pantalla) : -1;
+    if (!etapaEsJugable() || controlador->hayConversacionAbierta()) return;
+    controlador->pausarPartida();
+    libreta->open();
 }
 
-void VentanaPrincipal::cambiarPantallaActiva(int indice)
+void VentanaPrincipal::alternarPausa()
 {
-    if (indice >= 0 && indice < pantallas->count()) {
-        liberarTeclasPresionadas();
-        pantallas->setCurrentIndex(indice);
-        if (entradaDePartidaHabilitada)
-            setFocus();
+    if (controlador->hayConversacionAbierta() || libreta->isVisible()) return;
+    if (etapaEsJugable()) controlador->pausarPartida();
+    else if (controlador->obtenerEtapaActual()==EtapaDelJuego::Pausa) controlador->reanudarPartida();
+}
+
+void VentanaPrincipal::mostrarAcertijo(int codigo)
+{
+    const auto* caso=controlador->obtenerCaso();
+    const auto* mision=caso?dynamic_cast<const MisionHablar*>(caso->obtenerMisionActual()):nullptr;
+    if (!mision || mision->obtenerCodigoDeLaMision()!=codigo) return;
+    QStringList opciones;
+    for (const auto& opcion : mision->obtenerOpcionesDeRespuesta()) opciones.append(opcion);
+    const int descartada=mision->obtenerIndiceDeLaOpcionDescartadaPorGema();
+    dialogo->mostrarAcertijoConTresOpciones(codigo,QStringLiteral("Acertijo"),mision->obtenerPreguntaDelAcertijo(),opciones,
+        controlador->obtenerRecursos().obtenerGemasDisponibles()>0 && descartada<0);
+    if (descartada>=0) dialogo->descartarOpcion(descartada);
+}
+
+void VentanaPrincipal::alRecibirEventoVisualDesdeLogica(TipoDeEventoVisual evento,int serie)
+{
+    switch (evento) {
+    case TipoDeEventoVisual::ObjetoRecogido:
+    case TipoDeEventoVisual::PistaDescubierta: sonido->reproducirEfectoPuntual(QStringLiteral("recoger_objeto"));break;
+    case TipoDeEventoVisual::ScoobyRalentizado:
+    case TipoDeEventoVisual::AlertaGlobalActivada: sonido->reproducirEfectoPuntual(QStringLiteral("alerta_guardia"));break;
+    case TipoDeEventoVisual::CanonImpactoCercano:
+        vista->activarTemblor();sonido->reproducirEfectoPuntual(QStringLiteral("explosion_canon"));break;
+    case TipoDeEventoVisual::CanonDisparado: sonido->reproducirEfectoPuntual(QStringLiteral("explosion_canon"));break;
+    case TipoDeEventoVisual::TrampaArmada:
+    case TipoDeEventoVisual::VillanoAtrapado: sonido->reproducirEfectoPuntual(QStringLiteral("engranajes_trampa"));break;
+    case TipoDeEventoVisual::AcusacionAcertada:
+        libreta->marcarSospechosoComoResuelto(serie);
+        sonido->reproducirEfectoPuntual(QStringLiteral("redoble_acusacion"));break;
+    case TipoDeEventoVisual::AcusacionFallida: sonido->reproducirEfectoPuntual(QStringLiteral("redoble_acusacion"));break;
+    default: break;
     }
+    actualizarGuia();
 }
 
-void VentanaPrincipal::habilitarEntradaDePartida(bool habilitada)
+void VentanaPrincipal::mostrarResultado(bool victoria,const QString& motivo)
 {
-    liberarTeclasPresionadas();
-    entradaDePartidaHabilitada = habilitada;
-    if (habilitada)
-        setFocus();
+    if (libreta->isVisible()) libreta->reject();
+    if (victoria && controlador->obtenerCaso() && !controlador->obtenerCaso()->esCasoDeTutorial()) {
+        const auto& culpable=controlador->obtenerCaso()->obtenerCulpable();
+        pantallaDeFin->mostrarResultadoDeVictoria(culpable.nombre,culpable.fraseAlSerDescubierto,
+            QPixmap(rutaDeRetrato(culpable.claveDelRetrato,false)),static_cast<int>(std::ceil(controlador->obtenerSegundosJugados())),
+            controlador->obtenerRecursos().obtenerOportunidadesDeAcusacionRestantes(),QStringLiteral("Caso resuelto"));
+    } else pantallaDeFin->mostrarResultadoDeDerrota(motivo);
+    pantallas->setCurrentWidget(pantallaDeFin);
+}
+
+void VentanaPrincipal::modificarTecla(int codigo,bool presionada)
+{
+    switch (codigo) {
+    case Qt::Key_W:teclado.arriba=presionada;break;
+    case Qt::Key_S:teclado.abajo=presionada;break;
+    case Qt::Key_A:teclado.izquierda=presionada;break;
+    case Qt::Key_D:teclado.derecha=presionada;break;
+    case Qt::Key_Space:teclado.correrActivo=presionada;break;
+    case Qt::Key_E:teclado.interactuarPresionado=presionada;break;
+    default:return;
+    }
+    controlador->procesarEntradaTeclado(teclado);
+}
+
+void VentanaPrincipal::limpiarTeclas()
+{
+    teclado={};
+    controlador->procesarEntradaTeclado(teclado);
 }
 
 bool VentanaPrincipal::event(QEvent* evento)
 {
-    if (evento->type() == QEvent::WindowDeactivate)
-        liberarTeclasPresionadas();
-
-    if (entradaDePartidaHabilitada && evento->type() == QEvent::KeyPress) {
-        auto* tecla = static_cast<QKeyEvent*>(evento);
-        if (tecla->key() == Qt::Key_Tab) {
-            if (!tecla->isAutoRepeat())
-                emit alSolicitarLibreta();
+    if (!interfazInicializada) return QMainWindow::event(evento);
+    if (evento->type()==QEvent::WindowDeactivate) limpiarTeclas();
+    if (evento->type()==QEvent::KeyPress && esPantallaDePartida()) {
+        auto* tecla=static_cast<QKeyEvent*>(evento);
+        if (tecla->key()==Qt::Key_Tab) {
+            if (!tecla->isAutoRepeat()) abrirLibreta();
             tecla->accept();
             return true;
         }
@@ -123,51 +387,47 @@ bool VentanaPrincipal::event(QEvent* evento)
 
 void VentanaPrincipal::keyPressEvent(QKeyEvent* evento)
 {
-    if (!entradaDePartidaHabilitada) {
-        QMainWindow::keyPressEvent(evento);
-        return;
-    }
+    if (evento->key()==Qt::Key_F1 && !evento->isAutoRepeat()) {evento->accept();mostrarAyuda();return;}
+    if (!esPantallaDePartida()) {QMainWindow::keyPressEvent(evento);return;}
     evento->accept();
-    if (evento->isAutoRepeat())
-        return;
-
-    const int codigo = evento->key();
-    if (codigo == Qt::Key_Escape) {
-        emit alSolicitarPausaOReanudacion();
-        return;
-    }
-    if (codigo == Qt::Key_Tab) {
-        emit alSolicitarLibreta();
-        return;
-    }
-    if (!teclasPresionadas.contains(codigo)) {
-        teclasPresionadas.insert(codigo);
-        emit alPresionarTecla(codigo);
-    }
+    if (evento->isAutoRepeat()) return;
+    if (evento->key()==Qt::Key_Escape) alternarPausa();
+    else if (evento->key()==Qt::Key_Tab) abrirLibreta();
+    else if (etapaEsJugable()) modificarTecla(evento->key(),true);
 }
 
 void VentanaPrincipal::keyReleaseEvent(QKeyEvent* evento)
 {
-    if (!entradaDePartidaHabilitada) {
-        QMainWindow::keyReleaseEvent(evento);
-        return;
-    }
+    if (!esPantallaDePartida()) {QMainWindow::keyReleaseEvent(evento);return;}
     evento->accept();
-    if (!evento->isAutoRepeat() && teclasPresionadas.remove(evento->key()))
-        emit alLiberarTecla(evento->key());
-}
-
-void VentanaPrincipal::liberarTeclasPresionadas()
-{
-    const auto teclas = teclasPresionadas;
-    teclasPresionadas.clear();
-    for (int codigo : teclas)
-        emit alLiberarTecla(codigo);
+    if (!evento->isAutoRepeat()) modificarTecla(evento->key(),false);
 }
 
 void VentanaPrincipal::closeEvent(QCloseEvent* evento)
 {
-    liberarTeclasPresionadas();
-    emit alSolicitarGuardarPerfil();
+    cerrando=true;
+    limpiarTeclas();
+    try {controlador->guardarPerfilAlSalir();}
+    catch (const std::exception& error) {QMessageBox::warning(this,QStringLiteral("Guardado"),QString::fromUtf8(error.what()));}
     QMainWindow::closeEvent(evento);
+}
+
+void VentanaPrincipal::actualizarGuia()
+{
+    const auto estado=GuiaDelJugador::consultarEstado(*controlador);
+    if (tituloDeGuia->text()!=estado.titulo) tituloDeGuia->setText(estado.titulo);
+    if (instruccionDeGuia->text()!=estado.instruccion) instruccionDeGuia->setText(estado.instruccion);
+    if (progresoDeGuia->text()!=estado.progreso) progresoDeGuia->setText(estado.progreso);
+    vista->establecerObjetivoDeGuia(estado.objetivo);
+}
+
+void VentanaPrincipal::mostrarAyuda()
+{
+    if (controlador->hayConversacionAbierta() || libreta->isVisible()) return;
+    const bool estabaJugando=etapaEsJugable();
+    if (estabaJugando) controlador->pausarPartida();
+    QMessageBox ayuda(QMessageBox::Information,QStringLiteral("Cómo jugar · Guía del detective"),GuiaDelJugador::textoDeAyuda(),QMessageBox::Ok,this);
+    ayuda.setTextFormat(Qt::PlainText);
+    ayuda.exec();
+    if (estabaJugando) controlador->reanudarPartida();
 }

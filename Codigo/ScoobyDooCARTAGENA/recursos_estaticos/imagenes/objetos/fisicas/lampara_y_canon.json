@@ -1,0 +1,35 @@
+{
+  "lampara_pendular": {
+    "archivo": "lampara_pendular.png",
+    "ancho": 128,
+    "alto": 128,
+    "anclaje": [
+      64,
+      6
+    ],
+    "tipoAnclaje": "top",
+    "cuadros": 1
+  },
+  "canon_colonial": {
+    "archivo": "canon_colonial.png",
+    "ancho": 128,
+    "alto": 128,
+    "anclaje": [
+      64,
+      119
+    ],
+    "tipoAnclaje": "bottom",
+    "cuadros": 1
+  },
+  "bala_de_canon": {
+    "archivo": "bala_de_canon.png",
+    "ancho": 64,
+    "alto": 64,
+    "anclaje": [
+      32,
+      32
+    ],
+    "tipoAnclaje": "center",
+    "cuadros": 1
+  }
+}

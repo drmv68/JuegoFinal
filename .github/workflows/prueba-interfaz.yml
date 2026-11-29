@@ -1,9 +1,9 @@
 name: Prueba de interfaz Qt
 on:
   push:
-    branches: [interfaz-base, interfaz-escena, interfaz-menus, interfaz-paneles, interfaz-sonido, interfaz-optimizacion, principal]
+    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion, recursos-del-juego, integracion-grafica, integracion-final, entrega-windows, validacion-entrega, candidato-entrega, guia-jugador, principal]
   pull_request:
-    branches: [principal, interfaz]
+    branches: [principal]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
       - name: Instalar Qt
         run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-multimedia-dev
       - name: Configurar
-        run: cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Release
       - name: Compilar
         run: cmake --build "${{ runner.temp }}/compilacion" --parallel 2
       - name: Comprobar arranque sin pantalla
@@ -26,3 +26,9 @@ jobs:
           resultado=$?
           set -e
           test "$resultado" -eq 124
+      - name: Probar partida real y controles Qt
+        if: github.event_name == 'pull_request' || github.ref_name == 'integracion-grafica' || github.ref_name == 'guia-jugador' || github.ref_name == 'principal'
+        run: |
+          cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Release -DEXIGIR_RECURSOS_GRAFICOS=ON -DPRUEBAS_DE_INTERFAZ=ON
+          cmake --build "${{ runner.temp }}/compilacion" --target PruebasInterfaz --parallel 2
+          ctest --test-dir "${{ runner.temp }}/compilacion" --output-on-failure

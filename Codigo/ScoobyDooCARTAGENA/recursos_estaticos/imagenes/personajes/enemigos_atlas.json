@@ -1,0 +1,51 @@
+{
+  "archivo": "enemigos_atlas.png",
+  "anchoDeCuadro": 96,
+  "altoDeCuadro": 96,
+  "columnas": 3,
+  "filas": 5,
+  "anclaje": {
+    "x": 48,
+    "y": 88
+  },
+  "animaciones": [
+    {
+      "nombre": "caminar_abajo_derecha",
+      "fila": 0,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Este",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_abajo_izquierda",
+      "fila": 1,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Sur",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_derecha",
+      "fila": 2,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Norte",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "caminar_arriba_izquierda",
+      "fila": 3,
+      "cantidadDeCuadros": 3,
+      "direccionLogica": "Oeste",
+      "repetirEnBucle": true
+    },
+    {
+      "nombre": "quieto",
+      "fila": 4,
+      "cantidadDeCuadros": 1,
+      "direccionLogica": "Este",
+      "repetirEnBucle": false
+    }
+  ],
+  "nota": "Atlas compartido para SecuazVigilante y CentinelaAlmacen. Extraido de la hoja de alta resolucion del soldado colonial. Cuatro diagonales distintas, tres cuadros por direccion y un reposo estatico. Dos celdas vacias. No se utiliza la fila de espalda frontal. Para reposo en otras direcciones puede emplearse el primer cuadro de marcha correspondiente; validar con la logica.",
+  "origen": "a_clean_high_quality_sprite_sheet_on_a_transparen.png",
+  "revision": "Escala uniforme 0.41 sobre la hoja fuente, anclaje x=48 y=88. Sin reflejos ni dibujos nuevos. Inspeccion visual pendiente de prueba en Qt."
+}

@@ -4,10 +4,17 @@
 #include <QPointF>
 #include <QPolygonF>
 
+struct CoordenadaEnPantalla {
+    double pixelX;
+    double pixelY;
+};
+
 class ProyeccionIsometrica final {
 public:
-    static constexpr double anchoDeCasillaEnPixeles = 64.0;
-    static constexpr double altoDeCasillaEnPixeles = 32.0;
+    static constexpr double anchoDelRomboEnPixeles = 64.0;
+    static constexpr double altoDelRomboEnPixeles = 32.0;
+    static constexpr double anchoDeCasillaEnPixeles = anchoDelRomboEnPixeles;
+    static constexpr double altoDeCasillaEnPixeles = altoDelRomboEnPixeles;
     static constexpr double mitadDeCasilla = 0.5;
     static constexpr double alturaDelSuelo = 0.0;
 
@@ -32,6 +39,16 @@ public:
                             / (altoDeCasillaEnPixeles * mitadDeCasilla);
         return QPointF((suma + diferencia) * mitadDeCasilla,
                        (suma - diferencia) * mitadDeCasilla);
+    }
+
+    inline CoordenadaEnPantalla convertirLogicaAPantalla(double posicionLogicaX,
+            double posicionLogicaY, double alturaZ = alturaDelSuelo) const {
+        const QPointF pixel = proyectar(posicionLogicaX, posicionLogicaY, alturaZ);
+        return {pixel.x(), pixel.y()};
+    }
+
+    inline QPointF convertirPantallaALogica(double pixelX, double pixelY) const {
+        return desproyectar(QPointF(pixelX, pixelY));
     }
 
     QPolygonF obtenerRomboDeCasilla(int columna, int fila) const;

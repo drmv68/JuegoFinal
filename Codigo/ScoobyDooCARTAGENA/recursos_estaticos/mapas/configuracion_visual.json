@@ -1,0 +1,205 @@
+{
+  "nota": "Propuesta visual separada. No cambia terreno.txt ni detalles.txt. CargadorDeNiveles no lee esta configuracion actualmente.",
+  "canon": {
+    "escala": 0.7,
+    "lienzo_visual_px": [
+      90,
+      90
+    ],
+    "anclaje_original": [
+      64,
+      119
+    ],
+    "anclaje_visual_px": [
+      45,
+      83
+    ]
+  },
+  "pendulo": {
+    "textura_original": "lampara_pendular.png",
+    "escala_visual": 0.34375,
+    "soporte": "imagenes/objetos/fisicas/soporte_pendulo.png",
+    "anclaje_soporte": [
+      40,
+      119
+    ],
+    "pivote_soporte": [
+      40,
+      19
+    ],
+    "longitud_visual_cadena_px": 21,
+    "nota": "El soporte queda fijo. Rotar cadena y farol por el angulo calculado en logica; no precargar fotogramas del pendulo. Altura, posicion y colision fisica segun el modelo de logica. El anclaje visual de la textura coincide con la vertical del pivote; la base del poste queda desplazada 36 px a la derecha. Verificar huella de colision.",
+    "base_poste_en_textura": [
+      76,
+      119
+    ]
+  },
+  "muros": {
+    "bits": {
+      "1": "columna-1",
+      "2": "columna+1",
+      "4": "fila-1",
+      "8": "fila+1"
+    },
+    "anclaje": [
+      32,
+      64
+    ],
+    "nota": "Variantes modulares propuestas. Solo textura visual, no cambian colisiones; seleccionar mascara una vez al cargar el mapa.",
+    "directorio": "imagenes/terreno/modulares"
+  },
+  "decoracion_nivel1": [
+    [
+      "iglesia",
+      5,
+      5,
+      1
+    ],
+    [
+      "fuente",
+      10,
+      11,
+      1
+    ],
+    [
+      "garita",
+      32,
+      8,
+      0.9
+    ],
+    [
+      "pozo",
+      30,
+      24,
+      1
+    ],
+    [
+      "arbol",
+      20,
+      30,
+      1
+    ],
+    [
+      "farol",
+      27,
+      29,
+      1
+    ],
+    [
+      "escalinata",
+      14,
+      27,
+      1
+    ],
+    [
+      "compuerta_cerrada",
+      24,
+      16,
+      0.7
+    ],
+    [
+      "compuerta_cerrada",
+      18,
+      24,
+      0.7
+    ]
+  ],
+  "decoracion_nivel2": [
+    [
+      "iglesia",
+      31,
+      31,
+      1
+    ],
+    [
+      "fuente",
+      35,
+      35,
+      1
+    ],
+    [
+      "pozo",
+      55,
+      48,
+      1
+    ],
+    [
+      "farol",
+      52,
+      53,
+      1
+    ],
+    [
+      "arbol",
+      45,
+      54,
+      1
+    ],
+    [
+      "escalinata",
+      39,
+      51,
+      1
+    ],
+    [
+      "garita",
+      53,
+      4,
+      0.9
+    ],
+    [
+      "garita",
+      2,
+      3,
+      0.85
+    ],
+    [
+      "compuerta_abierta",
+      48,
+      40,
+      0.8
+    ],
+    [
+      "compuerta_abierta",
+      42,
+      48,
+      0.8
+    ],
+    [
+      "farol",
+      12,
+      19,
+      1
+    ],
+    [
+      "farol",
+      21,
+      38,
+      1
+    ],
+    [
+      "farol",
+      13,
+      53,
+      1
+    ],
+    [
+      "arbol",
+      25,
+      16,
+      1
+    ],
+    [
+      "arbol",
+      5,
+      30,
+      0.9
+    ],
+    [
+      "pozo",
+      8,
+      33,
+      0.8
+    ]
+  ]
+}

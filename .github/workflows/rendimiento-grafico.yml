@@ -1,0 +1,39 @@
+name: Rendimiento y capturas del juego
+on:
+  push:
+    branches:
+      - pruebas-rendimiento
+      - candidato-entrega
+      - guia-jugador
+  pull_request:
+    branches: [principal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt y herramienta de medicion
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-multimedia-dev time
+      - name: Configurar Release con recursos definitivos
+        run: cmake -S Codigo/ScoobyDooCARTAGENA -B build -DEXIGIR_RECURSOS_GRAFICOS=ON -DPRUEBAS_DE_RENDIMIENTO=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar medicion
+        run: cmake --build build --target PruebasRendimiento --parallel 2
+      - name: Medir nueve escenarios y guardar capturas
+        run: |
+          mkdir -p resultados
+          /usr/bin/time -v -o resultados/memoria.txt ./build/PruebasRendimiento resultados
+          cat resultados/rendimiento.csv
+          cat resultados/memoria.txt
+      - name: Publicar resultados incluso si una prueba falla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendimiento-y-capturas
+          path: resultados/
+          if-no-files-found: ignore

@@ -1,0 +1,83 @@
+{
+  "iglesia": {
+    "archivo": "iglesia.png",
+    "ancho": 256,
+    "alto": 256,
+    "anclaje_inferior_provisional": {
+      "x": 128,
+      "y": 252
+    }
+  },
+  "garita": {
+    "archivo": "garita.png",
+    "ancho": 192,
+    "alto": 208,
+    "anclaje_inferior_provisional": {
+      "x": 96,
+      "y": 204
+    }
+  },
+  "compuerta_cerrada": {
+    "archivo": "compuerta_cerrada.png",
+    "ancho": 192,
+    "alto": 176,
+    "anclaje_inferior_provisional": {
+      "x": 96,
+      "y": 172
+    }
+  },
+  "compuerta_abierta": {
+    "archivo": "compuerta_abierta.png",
+    "ancho": 192,
+    "alto": 176,
+    "anclaje_inferior_provisional": {
+      "x": 96,
+      "y": 172
+    }
+  },
+  "fuente": {
+    "archivo": "fuente.png",
+    "ancho": 128,
+    "alto": 128,
+    "anclaje_inferior_provisional": {
+      "x": 64,
+      "y": 124
+    }
+  },
+  "pozo": {
+    "archivo": "pozo.png",
+    "ancho": 96,
+    "alto": 128,
+    "anclaje_inferior_provisional": {
+      "x": 48,
+      "y": 124
+    }
+  },
+  "escalinata": {
+    "archivo": "escalinata.png",
+    "ancho": 128,
+    "alto": 144,
+    "anclaje_inferior_provisional": {
+      "x": 64,
+      "y": 140
+    }
+  },
+  "arbol": {
+    "archivo": "arbol.png",
+    "ancho": 128,
+    "alto": 144,
+    "anclaje_inferior_provisional": {
+      "x": 64,
+      "y": 140
+    }
+  },
+  "farol": {
+    "archivo": "farol.png",
+    "ancho": 48,
+    "alto": 128,
+    "anclaje_inferior_provisional": {
+      "x": 24,
+      "y": 124
+    }
+  }
+}
