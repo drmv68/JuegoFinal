@@ -50,3 +50,11 @@ jobs:
             g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/contenido.cpp /tmp/recursos_contenido.cpp logica/investigacion/caso.cpp logica/investigacion/misiones/*.cpp logica/mapa/cargador_de_niveles.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/inteligencia/cerebro.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/objeto_del_escenario.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_contenido
             /tmp/pruebas_contenido
           fi
+      - name: Compilar y ejecutar controlador completo
+        run: |
+          if test -f pruebas/controlador.cpp; then
+            /usr/lib/qt6/libexec/moc -Ilogica logica/juego/controlador_del_juego.h -o /tmp/moc_controlador.cpp
+            /usr/lib/qt6/libexec/rcc -name recursos recursos_estaticos/recursos.qrc -o /tmp/recursos_controlador.cpp
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/controlador.cpp /tmp/moc_controlador.cpp /tmp/recursos_controlador.cpp $(find logica -name '*.cpp' -type f | sort) $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_controlador
+            /tmp/pruebas_controlador
+          fi

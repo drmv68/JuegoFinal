@@ -7,6 +7,7 @@
 #include <memory>
 
 class CerebroBase;
+class MovimientoCircular;
 class Scooby;
 class AzarConSemilla;
 struct BuzonCompartidoDeAvisos;
@@ -62,6 +63,7 @@ private:
     TipoRolDelPersonaje rol;
     std::unique_ptr<CerebroBase> cerebro;
     std::unique_ptr<MovimientoBase> movimientoDeRecorrido;
+    MovimientoCircular* recorridoCircularObservado = nullptr;
     IconoSobreLaCabeza iconoSobreLaCabeza = IconoSobreLaCabeza::Ninguno;
     ServicioDeAmigo servicioDisponible = ServicioDeAmigo::Ninguno;
     double velocidadActualEnCasillasPorSegundo = velocidadBasePersonajeNoJugable;

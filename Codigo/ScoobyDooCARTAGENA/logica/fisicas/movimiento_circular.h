@@ -32,6 +32,7 @@ public:
     double obtenerRadioActualEnCasillas() const;
     double obtenerVelocidadAngularEnRadianesPorSegundo() const;
     bool   obtenerEstaEnPausaDeCambio() const;
+    bool   correspondeVariarPatrulla() const { return !estaEnPausaDeCambio && segundosParaElProximoCambio <= 0.0; }
 
 private:
     double centroDeGiroX;
