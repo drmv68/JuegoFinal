@@ -35,3 +35,9 @@ jobs:
             g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/inteligencia.cpp logica/inteligencia/cerebro.cpp logica/inteligencia/cerebro_ciudadano_y_amigo.cpp logica/inteligencia/cerebro_secuaz.cpp logica/inteligencia/cerebro_villano.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/movimiento_circular.cpp logica/juego/dificultad.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_inteligencia
             /tmp/pruebas_inteligencia
           fi
+      - name: Compilar y ejecutar investigacion cuando este disponible
+        run: |
+          if test -f pruebas/investigacion.cpp; then
+            g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/investigacion.cpp logica/investigacion/caso.cpp logica/investigacion/acusacion.cpp logica/investigacion/misiones/*.cpp logica/inteligencia/cerebro.cpp logica/personajes/elemento_del_mapa.cpp logica/personajes/scooby.cpp logica/personajes/personaje_no_jugable.cpp logica/personajes/objeto_del_escenario.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp logica/herramientas/azar_con_semilla.cpp logica/fisicas/pendulo_amortiguado.cpp logica/fisicas/tiro_parabolico.cpp logica/fisicas/movimiento_circular.cpp logica/juego/dificultad.cpp logica/juego/recursos_de_la_partida.cpp logica/juego/reloj_dia_noche.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_investigacion
+            /tmp/pruebas_investigacion
+          fi
