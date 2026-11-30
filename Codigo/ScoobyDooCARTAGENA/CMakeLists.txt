@@ -18,15 +18,25 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 
 include_directories(logica interfaz)
 
-file(GLOB_RECURSE FUENTES_LOGICA logica/*.cpp)
-file(GLOB_RECURSE FUENTES_INTERFAZ interfaz/*.cpp)
+file(GLOB_RECURSE FUENTES_LOGICA CONFIGURE_DEPENDS logica/*.cpp)
+file(GLOB_RECURSE FUENTES_INTERFAZ CONFIGURE_DEPENDS interfaz/*.cpp)
+file(GLOB_RECURSE CABECERAS_LOGICA CONFIGURE_DEPENDS logica/*.h logica/*.hpp)
+file(GLOB_RECURSE CABECERAS_INTERFAZ CONFIGURE_DEPENDS interfaz/*.h interfaz/*.hpp)
+
+# Mostrar los archivos del proyecto, incluidas las cabeceras, en el IDE.
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES
+    ${FUENTES_LOGICA} ${CABECERAS_LOGICA}
+    ${FUENTES_INTERFAZ} ${CABECERAS_INTERFAZ}
+)
 
 qt_add_resources(RECURSOS_COMPILADOS recursos_estaticos/recursos.qrc)
 
 add_executable(ScoobyCartagena
     main.cpp
     ${FUENTES_LOGICA}
+    ${CABECERAS_LOGICA}
     ${FUENTES_INTERFAZ}
+    ${CABECERAS_INTERFAZ}
     ${RECURSOS_COMPILADOS}
 )
 
@@ -57,7 +67,7 @@ install(TARGETS ScoobyCartagena
 option(PRUEBAS_DE_INTERFAZ "Compilar pruebas integradas de GUI" OFF)
 if(PRUEBAS_DE_INTERFAZ)
     enable_testing()
-    add_executable(PruebasInterfaz pruebas/interfaz.cpp ${FUENTES_LOGICA} ${FUENTES_INTERFAZ} ${RECURSOS_COMPILADOS} ${RECURSOS_GRAFICOS_COMPILADOS})
+    add_executable(PruebasInterfaz pruebas/interfaz.cpp ${FUENTES_LOGICA} ${CABECERAS_LOGICA} ${FUENTES_INTERFAZ} ${CABECERAS_INTERFAZ} ${RECURSOS_COMPILADOS} ${RECURSOS_GRAFICOS_COMPILADOS})
     target_link_libraries(PruebasInterfaz PRIVATE Qt6::Widgets Qt6::Multimedia)
     if(RECURSOS_GRAFICOS_COMPILADOS)
         target_compile_definitions(PruebasInterfaz PRIVATE RECURSOS_GRAFICOS_PRESENTES)
@@ -71,6 +81,6 @@ if(PRUEBAS_DE_RENDIMIENTO)
     if(NOT RECURSOS_GRAFICOS_COMPILADOS)
         message(FATAL_ERROR "Las pruebas de rendimiento requieren los graficos definitivos.")
     endif()
-    add_executable(PruebasRendimiento pruebas/rendimiento.cpp ${FUENTES_LOGICA} ${FUENTES_INTERFAZ} ${RECURSOS_COMPILADOS} ${RECURSOS_GRAFICOS_COMPILADOS})
+    add_executable(PruebasRendimiento pruebas/rendimiento.cpp ${FUENTES_LOGICA} ${CABECERAS_LOGICA} ${FUENTES_INTERFAZ} ${CABECERAS_INTERFAZ} ${RECURSOS_COMPILADOS} ${RECURSOS_GRAFICOS_COMPILADOS})
     target_link_libraries(PruebasRendimiento PRIVATE Qt6::Widgets Qt6::Multimedia)
 endif()
