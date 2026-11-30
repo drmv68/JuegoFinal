@@ -4,7 +4,11 @@
 #include "paneles/panel_de_datos.h"
 #include "paneles/guia_del_jugador.h"
 #include "paneles/cuadro_de_dialogo.h"
+#include "menus/galeria_de_villanos.h"
 #include <QLabel>
+#include <QPushButton>
+#include <QProgressBar>
+#include <QPlainTextEdit>
 #include <QMessageBox>
 #include "paneles/libreta_del_investigador.h"
 #include <QApplication>
@@ -90,6 +94,59 @@ int main(int argc,char** argv)
         esperarEventos(30);
         auto* controlador=ventana.findChild<ControladorDelJuego*>();
         comprobar(controlador!=nullptr,"Controlador de ventana");
+        auto* abrirArchivo=ventana.findChild<QPushButton*>(QStringLiteral("botonArchivoVillanos"));
+        auto* archivoReal=ventana.findChild<GaleriaDeVillanos*>();
+        comprobar(abrirArchivo && archivoReal && abrirArchivo->isVisible(),"Acceso al archivo de villanos");
+        comprobar(abrirArchivo->text()==QStringLiteral("Archivo de villanos"),"Nombre del archivo");
+        abrirArchivo->click();
+        esperarEventos(20);
+        auto* progresoReal=archivoReal->findChild<QProgressBar*>(QStringLiteral("barraProgresoVillanos"));
+        auto* volver=archivoReal->findChild<QPushButton*>(QStringLiteral("botonVolverArchivo"));
+        int identidadesDelPerfil=0;
+        for (bool descubierta : controlador->obtenerPerfil().villanosDesenmascarados)
+            if (descubierta) ++identidadesDelPerfil;
+        comprobar(archivoReal->isVisible() && progresoReal && progresoReal->value()==identidadesDelPerfil,
+            "Archivo muestra el progreso guardado");
+        comprobar(!archivoReal->grab().isNull() && volver && volver->isVisible(),"Dibujo y retorno del archivo");
+        volver->click();
+        comprobar(abrirArchivo->isVisible() && !archivoReal->isVisible(),"Volver desde el archivo");
+
+        GaleriaDeVillanos archivoDePrueba;
+        archivoDePrueba.resize(960,640);
+        auto* barra=archivoDePrueba.findChild<QProgressBar*>(QStringLiteral("barraProgresoVillanos"));
+        auto* carta=archivoDePrueba.findChild<QPlainTextEdit*>(QStringLiteral("textoCarta"));
+        const auto nombres=archivoDePrueba.findChildren<QLabel*>(QStringLiteral("nombreVillano"));
+        comprobar(barra && carta && carta->isReadOnly() && barra->value()==0 && barra->maximum()==5
+            && nombres.size()==5,"Archivo nuevo y carta protegida");
+        for (auto* nombre : nombres)
+            comprobar(nombre->text()==QStringLiteral("Identidad oculta"),"Sin identidad revelada al inicio");
+        QPixmap retratoDePrueba(112,112);
+        retratoDePrueba.fill(Qt::blue);
+        archivoDePrueba.actualizarIdentidad(0,false,QStringLiteral("Nombre secreto"),QStringLiteral("Fragmento secreto"),retratoDePrueba);
+        for (auto* nombre : nombres)
+            comprobar(!nombre->text().contains(QStringLiteral("Nombre secreto")),"No mostrar nombres bloqueados");
+        for (auto* fragmento : archivoDePrueba.findChildren<QLabel*>(QStringLiteral("fragmentoVillano")))
+            comprobar(!fragmento->text().contains(QStringLiteral("Fragmento secreto")),"No mostrar fragmentos bloqueados");
+        const QString textoCompleto=QStringLiteral("Carta completa de prueba");
+        archivoDePrueba.actualizarEstadoDelAsedio(true,textoCompleto);
+        comprobar(!carta->toPlainText().contains(textoCompleto),"Carta oculta antes de reunir los fragmentos");
+        archivoDePrueba.actualizarIdentidad(0,true,QStringLiteral("Detectado"),QStringLiteral("Primer fragmento"),retratoDePrueba);
+        archivoDePrueba.actualizarEstadoDelAsedio(false,{});
+        comprobar(barra->value()==1 && carta->toPlainText().contains(QStringLiteral("1 de 5")),"Progreso tras revelar identidad");
+        archivoDePrueba.actualizarIdentidad(0,true,QStringLiteral("Detectado"),QStringLiteral("Primer fragmento"),retratoDePrueba);
+        comprobar(barra->value()==1,"No sumar dos veces la misma identidad");
+        bool nombreRevelado=false;
+        for (auto* nombre : nombres)
+            if (nombre->text()==QStringLiteral("Detectado")) nombreRevelado=true;
+        comprobar(nombreRevelado,"Identidad revelada visible");
+        for (int indice=1;indice<5;++indice)
+            archivoDePrueba.actualizarIdentidad(indice,true,QStringLiteral("Revelado"),QStringLiteral("Fragmento"),retratoDePrueba);
+        archivoDePrueba.actualizarEstadoDelAsedio(true,textoCompleto);
+        comprobar(barra->value()==5 && carta->toPlainText()==textoCompleto,"Carta completa tras cinco identidades");
+        archivoDePrueba.actualizarIdentidad(0,false,{},{},{});
+        archivoDePrueba.actualizarEstadoDelAsedio(false,{});
+        comprobar(barra->value()==4 && !carta->toPlainText().contains(textoCompleto),"Archivo se ajusta a otro perfil sin revelar la carta");
+
         VistaDelJuego* vista=nullptr;
         LibretaDelInvestigador* libreta=nullptr;
         for (auto* componente : ventana.findChildren<QWidget*>()) {
